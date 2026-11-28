@@ -2280,14 +2280,14 @@ function renderTripsPage(){
 }
 $("tripsBtn").onclick=function(){ switchTab("trips"); window.scrollTo(0,0); };
 $("tripsNew").onclick=function(){ openTripModal(); };
-/* 地址路由：#trips 打开行程总览；#trip/<id> 有行程页就直接跳过去，没有就打开这个行程的账目。
+/* 地址路由：#trips 打开行程总览；#trip/<id> 有行程页就直接跳过去，没有就打开这个行程的账目；#ledger/<id> 总是打开账目（给行程页上的「账本」按钮用）。
  * 新设备上行程要等云端同步回来，所以找不到时先等一会儿（最多 10 秒） */
 var tripRoute={ id:"", until:0 };
 function routeHash(){
   var h=location.hash||"";
   if(h==="#trips"){ switchTab("trips"); return; }
-  var m=/^#trip\/(.+)$/.exec(h); if(!m) return;
-  tripRoute={ id:decodeURIComponent(m[1]), until:Date.now()+10000 };
+  var m=/^#(trip|ledger)\/(.+)$/.exec(h); if(!m) return;
+  tripRoute={ id:decodeURIComponent(m[2]), ledger:m[1]==="ledger", until:Date.now()+10000 };
   tryTripRoute();
 }
 function tryTripRoute(){
@@ -2298,11 +2298,11 @@ function tryTripRoute(){
     else setTimeout(tryTripRoute, 500);
     return;
   }
-  tripRoute.id="";
+  var toLedger=tripRoute.ledger; tripRoute.id="";
   var page=tripPage(p);
-  if(page){ location.replace(page); return; }
+  if(page && !toLedger){ location.replace(page); return; }
   try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
-  selectTrip(p.id); switchTab("list"); toast("「"+p.name+"」还没设置行程页，先打开它的账目");
+  selectTrip(p.id); switchTab("list"); toast(toLedger? "已打开「"+p.name+"」的账目 📒" : "「"+p.name+"」还没设置行程页，先打开它的账目");
 }
 window.addEventListener("hashchange", routeHash);
 
