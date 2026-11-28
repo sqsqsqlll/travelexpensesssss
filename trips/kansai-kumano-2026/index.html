@@ -1,0 +1,710 @@
+<!doctype html><html><head><meta charset="utf-8"><title>关西 · 熊野古道 18 日</title><meta name="robots" content="noindex,nofollow"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* 布局：顶部固定控制条（搜索+视图切换）→ 单列内容流，日卡片可折叠 */
+:root{
+  --bg:#eef1f4; --surface:#fff; --surface2:#f6f8fa;
+  --ink:#15202b; --muted:#5d6b7a; --line:#d6dde4;
+  --accent:#c2362a; --rail:#1d7a5f; --air:#1f5f9e; --warn:#8a5a00; --warn-bg:#fdf3dc;
+  --shadow:0 1px 2px rgba(21,32,43,.06),0 8px 24px rgba(21,32,43,.05);
+  --mono:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;
+  --cjk:system-ui,-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141a; --surface:#18202a; --surface2:#141b23;
+  --ink:#e6ecf2; --muted:#93a2b1; --line:#2a3542;
+  --accent:#ef6050; --rail:#3fae86; --air:#5a9fd8; --warn:#e0a944; --warn-bg:#2a2112;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141a; --surface:#18202a; --surface2:#141b23;
+  --ink:#e6ecf2; --muted:#93a2b1; --line:#2a3542;
+  --accent:#ef6050; --rail:#3fae86; --air:#5a9fd8; --warn:#e0a944; --warn-bg:#2a2112;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--cjk);line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{font-weight:700;text-wrap:balance;margin:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* 顶部 */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);border-bottom:1px solid var(--line)}
+.hd{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px 0}
+.title-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h1{font-size:17px;letter-spacing:-.01em}
+.sub{font-size:12px;color:var(--muted)}
+.cd{font-family:var(--mono);font-size:12px;color:var(--accent);font-weight:600}
+.tools{display:flex;gap:8px;margin-top:8px}
+input[type=search]{flex:1;min-width:0;font:inherit;font-size:14px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--ink)}
+input[type=search]:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.btn{font:inherit;font-size:13px;padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);color:var(--ink);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+nav{display:flex;gap:2px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.tab{font:inherit;font-size:13px;font-weight:600;padding:8px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+
+/* 日卡片 */
+.day{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-top:10px;overflow:hidden}
+.day.today{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent),var(--shadow)}
+.dh{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;background:none;border:0;color:inherit;padding:12px 14px;cursor:pointer}
+.dn{font-family:var(--mono);font-size:13px;font-weight:700;color:#fff;background:var(--ink);border-radius:6px;padding:3px 7px;flex:none}
+.day.today .dn{background:var(--accent)}
+.dmeta{flex:1;min-width:0}
+.dtitle{font-size:15px;font-weight:700;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.ddate{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:500}
+.dstay{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{color:var(--muted);font-size:12px;flex:none;transition:transform .15s}
+.day[open] .chev{transform:rotate(90deg)}
+.dbody{padding:0 14px 14px;border-top:1px solid var(--line)}
+
+/* 行程条目 */
+.it{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.it:last-child{border-bottom:0}
+.tm{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--muted);width:44px;flex:none;padding-top:2px}
+.ic{width:20px;flex:none;text-align:center;font-size:12px;font-weight:700;padding-top:2px}
+.k-fly{color:var(--air)}.k-rail,.k-bus{color:var(--rail)}.k-drive{color:var(--accent)}.k-walk,.k-see{color:var(--muted)}
+.itx{flex:1;min-width:0;font-size:14px}
+.itx b{font-weight:600}
+.note{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.alert{background:var(--warn-bg);border-left:3px solid var(--warn);border-radius:0 6px 6px 0;padding:7px 10px;font-size:12.5px;color:var(--ink);margin-top:10px}
+.alert b{color:var(--warn)}
+.bdg{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;margin-left:5px;white-space:nowrap;line-height:1.5}
+.b-rq{background:var(--accent);color:#fff}
+.b-sg{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.b-ok{background:transparent;color:var(--rail);border:1px solid var(--rail)}
+.b-bk{background:var(--surface2);color:var(--muted);border:1px dashed var(--line)}
+.rank{font-family:var(--mono);font-size:12px;font-weight:700;color:#fff;background:var(--accent);border-radius:50%;width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:3px}
+
+/* 待办 */
+.grp{background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);margin-top:10px;padding:13px 14px}
+.gh{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.todo{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px;cursor:pointer}
+.todo:last-child{border-bottom:0}
+.todo input{margin:4px 0 0;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.todo.done span.t{text-decoration:line-through;color:var(--muted)}
+.todo .t{display:block}
+
+/* 表 */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:380px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hint{font-size:12.5px;color:var(--muted);margin-top:10px}
+a.ledger-link{border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+a{color:var(--air);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--air) 35%,transparent)}
+a:hover{border-bottom-color:var(--air)}
+.lrow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.lrow:last-child{border-bottom:0}
+.lname{flex:1;min-width:0}
+.lname .note{margin-top:2px}
+.lks{flex:none;display:flex;flex-direction:column;gap:3px;align-items:flex-end;text-align:right}
+.lk{font-size:12.5px;white-space:nowrap}
+.lk.off{font-weight:600}
+.src{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.03em;padding:0 4px;border-radius:3px;margin-right:4px;vertical-align:1px}
+.s-off{background:var(--rail);color:#fff}
+.s-gov{background:var(--air);color:#fff}
+.s-q{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.c-ms{background:var(--accent);color:#fff}
+.c-zc{background:var(--air);color:#fff}
+.c-kc{background:var(--rail);color:#fff}
+.c-tp{background:#8a5a9e;color:#fff}
+.c-hc{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+.gsub{font-size:12.5px;color:var(--muted);margin:-2px 0 8px}
+.empty{text-align:center;color:var(--muted);font-size:14px;padding:40px 0}
+mark{background:color-mix(in srgb,var(--accent) 25%,transparent);color:inherit;border-radius:2px;padding:0 1px}
+</style>
+
+<header>
+  <div class="hd">
+    <div class="title-row">
+      <h1>关西 · 熊野古道 18 日</h1>
+      <span class="sub num">11/30 – 12/17</span>
+      <span class="cd" id="cd"></span>
+    </div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="搜景点、车站、酒店…" autocomplete="off">
+      <button class="btn" id="jump">今天</button>
+      <button class="btn" id="fold">收起</button>
+      <a class="btn ledger-link" href="/#ledger/mw0e35j81y6bes" title="打开这个行程的 AA 账本">💰 账本</a>
+    </div>
+    <nav id="nav">
+      <button class="tab" data-v="plan" aria-selected="true">行程</button>
+      <button class="tab" data-v="train" aria-selected="false">班次</button>
+      <button class="tab" data-v="food" aria-selected="false">吃</button>
+      <button class="tab" data-v="todo" aria-selected="false">待办</button>
+      <button class="tab" data-v="stay" aria-selected="false">住宿</button>
+      <button class="tab" data-v="ref" aria-selected="false">速查</button>
+      <button class="tab" data-v="link" aria-selected="false">链接</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section id="v-plan"></section>
+  <section id="v-train" hidden></section>
+  <section id="v-food" hidden></section>
+  <section id="v-todo" hidden></section>
+  <section id="v-stay" hidden></section>
+  <section id="v-ref" hidden></section>
+  <section id="v-link" hidden></section>
+</div>
+
+<script>
+const ICON={fly:'✈',drive:'🚗',rail:'🚆',bus:'🚌',walk:'🚶',see:'●',eat:'🍜',stay:'🛏'};
+const DAYS=[
+{n:1,date:'11/30',wk:'周一',city:'东京',stay:'Goenstay Hatagaya（幡ヶ谷）',m:['fly'],items:[
+ {t:'15:05',k:'fly',x:'<b>NH924</b> 广州白云 T3 → 东京羽田 T2',n:'20:00 落地'},
+ {t:'20:45',k:'rail',x:'羽田 → 品川（京急）→ 新宿（JR）→ 幡ヶ谷（京王新线 1 站）',n:'约 1 小时；也可坐都营浅草线直通转新宿线'},
+ {t:'22:00',k:'stay',x:'Goenstay Hatagaya 入住',n:'先确认是否自助入住、有无最晚入住时限'}],
+ tip:'幡ヶ谷到新宿只有一站，明早回羽田国内线约 50 分钟，不用换机场。'},
+
+{n:2,date:'12/1',wk:'周二',city:'德岛',stay:'德岛站前大和 ROYNET 酒店',m:['fly','bus'],items:[
+ {t:'13:30',k:'fly',x:'<b>NH283</b> 羽田 → 德岛机场',n:'14:50 到'},
+ {t:'15:20',k:'bus',x:'机场利木津巴士 → 德岛站',n:'约 30 分钟'},
+ {t:'16:00',k:'see',x:'眉山缆车 → 山顶看日落',n:'日落约 16:50；冬季缆车约 17:00 收，先上山'},
+ {t:'17:30',k:'eat',x:'德岛拉面 / 站前晚饭'},
+ {t:'20:00',k:'see',x:'阿波舞会馆 夜公演',n:'冬季场次要先上官网确认'}],
+ tip:'阿波舞会馆展示室和缆车在同一栋楼，两者都约 17:00 关门，白天公演赶不上，所以把舞留到晚场。'},
+
+{n:3,date:'12/2',wk:'周三',city:'神户',stay:'神户元町 KB45 民宿（2 晚）',m:['drive'],items:[
+ {t:'09:00',k:'drive',x:'德岛取车',n:'确认车型放得下 3 个大箱'},
+ {t:'10:00',k:'see',x:'鸣门漩涡 观潮船　<a href="https://www.uzusio.com/siomi/" target="_blank" rel="noopener">潮见表</a>',n:'12/2 接近下弦＝小潮，漩涡偏弱；按官网「見ごろ時間」订班次'},
+ {t:'11:30',k:'see',x:'渦の道 海上步道（备选）',n:'从桥上俯瞰，不受潮汐影响'},
+ {t:'12:30',k:'see',x:'淡路梦舞台（安藤忠雄）'},
+ {t:'14:00',k:'see',x:'本福寺 水御堂',n:'拝観约 9:00–17:00'},
+ {t:'16:00',k:'see',x:'明石海峡大桥 → 舞子公园 → 舞子海上步道',n:'约至 18:00，日落后是夜景'},
+ {t:'18:30',k:'stay',x:'神户元町 入住'}],
+ tip:'元町民宿多半没有停车位，提前问清楚附近的月租/投币停车场。'},
+
+{n:4,date:'12/3',wk:'周四',city:'姬路 / 神户',stay:'神户元町 KB45 民宿',m:['drive'],items:[
+ {t:'08:30',k:'drive',x:'神户 → 姬路',n:'约 1 小时'},
+ {t:'09:30',k:'see',x:'姬路城 天守阁 + 西之丸百间廊下',n:'冬季 9:00–17:00，<b>入城只到 16:00</b>'},
+ {t:'12:30',k:'see',x:'好古园（与姬路城联票）'},
+ {t:'14:30',k:'drive',x:'返回神户'},
+ {t:'16:00',k:'see',x:'神户大学 百年纪念馆 观景台 看日落'},
+ {t:'18:00',k:'see',x:'摩耶山 掬星台 夜景',n:'缆车周二运休，今天周四正常；也可开车上奥摩耶'},
+ {t:'20:00',k:'eat',x:'三宫 和牛'}],
+ tip:'摩耶山顶冬夜 0℃ 上下，带厚外套和手套。'},
+
+{n:5,date:'12/4',wk:'周五',city:'神户 → 奈良',stay:'Darin House（大和西大寺，2 晚）',m:['drive'],items:[
+ {t:'09:30',k:'see',x:'北野异人馆（风见鸡馆、萌黄馆）'},
+ {t:'12:00',k:'eat',x:'北野老街 午餐 / 下午茶'},
+ {t:'13:30',k:'see',x:'神户港塔 · 美利坚公园 · 南京町'},
+ {t:'15:30',k:'drive',x:'神户 → 奈良',n:'约 1.5 小时'},
+ {t:'17:00',k:'stay',x:'Darin House 入住',n:'奈良市西大寺国見町 1-8-11（〒631-0823），近铁大和西大寺站一带'}],
+ tip:'住处在大和西大寺、奈良西北角，从神户开过来比进市中心更顺，不用穿城。<b>整栋出租要先确认停车位</b>，这两天带着车，务必问清楚。'},
+
+{n:6,date:'12/5',wk:'周六',city:'奈良',stay:'Darin House（大和西大寺）',m:['drive'],items:[
+ {t:'08:00',k:'see',x:'东大寺 大仏殿',n:'冬季 8:00 开门，早到几乎无人'},
+ {t:'09:30',k:'see',x:'二月堂 看奈良盆地'},
+ {t:'10:30',k:'see',x:'春日大社',n:'500 日元'},
+ {t:'12:00',k:'see',x:'兴福寺 五重塔 · 猿沢池 倒影'},
+ {t:'13:00',k:'eat',x:'奈良町 午饭 · 老街'},
+ {t:'15:00',k:'see',x:'唐招提寺 · 药师寺（西ノ京）',n:'<b>离住处开车只要 5–10 分钟</b>，回程顺路；拝観多到 16:30–17:00'},
+ {t:'16:30',k:'see',x:'平城宫跡 · 朱雀门',n:'就在大和西大寺站旁、住处隔壁。草原上的复原大门，日落时很开阔，免费'}],
+ tip:'住到大和西大寺，反而把西ノ京和平城宫跡变成顺路——这两段本来是最容易被砍的。周六上午登大路停车场 10 点前就满，建议停县厅或更外围。'},
+
+{n:7,date:'12/6',wk:'周日',city:'宇治 → 京都',stay:'鸭川高濑川畔町屋（5 晚）',m:['drive'],items:[
+ {t:'09:00',k:'drive',x:'奈良 → 宇治',n:'约 40 分钟'},
+ {t:'09:45',k:'see',x:'平等院 凤凰堂',n:'内部拝観另排队、限时段'},
+ {t:'11:00',k:'see',x:'宇治上神社（现存最古本殿）· 宇治桥 · 紫式部像'},
+ {t:'12:30',k:'eat',x:'宇治 抹茶午餐'},
+ {t:'13:30',k:'drive',x:'宇治 → 京都，先到民宿放行李',n:'约 40 分钟'},
+ {t:'15:30',k:'see',x:'二年坂 · 三年坂'},
+ {t:'17:00',k:'see',x:'祇园 · 鸭川'}],
+ tip:'东山一带几乎无法停车。放完行李把车停好，这一段坐公交或走路进去。'},
+
+{n:8,date:'12/7',wk:'周一',city:'天桥立 · 伊根',stay:'京都町屋',m:['drive'],items:[
+ {t:'07:30',k:'drive',x:'京都出发，走京都纵贯道',n:'单程约 2.5 小时'},
+ {t:'10:00',k:'see',x:'天桥立南岸，丹海柜台换通票',n:'先换票再玩，省得绕回来'},
+ {t:'10:15',k:'see',x:'智恩寺',n:'日本三文殊之一，智慧の輪绕三圈'},
+ {t:'11:00',k:'see',x:'View Land 吊椅 → 飞龙观',n:'约 850 日元，<b>不含在丹后通票里</b>'},
+ {t:'12:15',k:'eat',x:'南岸午饭'},
+ {t:'13:15',k:'drive',x:'绕海湾到北岸府中',n:'沙洲汽车过不去，约 15–20 分'},
+ {t:'13:40',k:'see',x:'伞松公园缆车 → 斜一文字 股窥',n:'冬季吊椅停开，只有缆车'},
+ {t:'14:45',k:'drive',x:'→ 伊根',n:'约 30 分钟'},
+ {t:'15:30',k:'see',x:'伊根湾游览船　<a href="https://www.tankai.jp/trip/" target="_blank" rel="noopener">官网</a>',n:'9:00–16:00 每小时 0 分和 30 分，<b>末班 16:00</b>'},
+ {t:'16:15',k:'see',x:'道の駅「舟屋の里伊根」俯瞰舟屋群'},
+ {t:'16:45',k:'drive',x:'返程 → 19:15 京都'},
+ {t:'19:30',k:'drive',x:'京都站附近还车（建议）'}],
+ tip:'美山在反方向的山里，京都→美山 1.5h、美山→天桥立再 1.5h+，这天塞不下。想去就单独占半天。'},
+
+{n:9,date:'12/8',wk:'周二',city:'京都北部',stay:'京都町屋',m:['rail','bus'],items:[
+ {t:'10:00',k:'see',x:'琉璃光院　<a href="https://www.google.com/search?q=%E7%92%83%E7%92%83%E5%85%89%E9%99%A2%20%E5%85%AC%E5%BC%8F%20%E7%A7%8B%E3%81%AE%E7%89%B9%E5%88%A5%E6%8B%9D%E8%A6%B3" target="_blank" rel="noopener">查拝観</a>',n:'秋季特别拝観 10/1–<b>12/13</b>，10:00–17:00（16:30 截止）。<b>预约制只在 11/13–12/6</b>，12/8 直接买票即可；2,000 日元、<b>只收现金</b>、无停车场'},
+ {t:'12:00',k:'bus',x:'八瀬 → 大原',n:'京都巴士约 20 分'},
+ {t:'12:30',k:'see',x:'三千院 · 宝泉院 额缘庭园'},
+ {t:'15:00',k:'rail',x:'→ 贵船口 转巴士',n:'叡电贵船口站'},
+ {t:'15:40',k:'see',x:'贵船神社 · 春日灯笼石阶'},
+ {t:'17:00',k:'rail',x:'叡电「红叶隧道」',n:'12 月叶已落、点灯 11 月底结束，当普通山区小电车坐'}],
+ tip:'三个点分属不同山谷，来回换乘耗时。砍掉贵船或大原其中一个，这天会舒服很多。'},
+
+{n:10,date:'12/9',wk:'周三',city:'岚山 · 保津川',stay:'京都町屋',m:['rail','bus'],items:[
+ {t:'08:20',k:'rail',x:'JR 嵯峨野线 京都 → 嵯峨嵐山',n:'约 17 分；トロッコ嵯峨駅紧邻 JR 站'},
+ {t:'09:02',k:'rail',x:'嵯峨野小火车 トロッコ嵯峨 → 亀岡　<a href="https://www.sagano-kanko.co.jp/" target="_blank" rel="noopener">官网</a>',n:'9:27 到；2026 年度只有 12/16 运休，现役车厢 12/29 退役'},
+ {t:'09:40',k:'bus',x:'京阪京都巴士 トロッコ亀岡 → 保津川下り 乗船場',n:'约 15 分、310 日元，班次与小火车衔接；出租车约 10 分 1,500 日元'},
+ {t:'10:00',k:'see',x:'保津川漂流 亀岡 → 嵐山　<a href="https://www.kameoka.info/seeing/river.php" target="_blank" rel="noopener">运航状况</a>',n:'16km、约 2 小时、6,000 日元。<b>12/9 还属普通定期船期，9 人以下不接受预约</b>，到乗船場 2 楼受付按顺序上船；涨水或恶劣天气会停航'},
+ {t:'12:00',k:'eat',x:'渡月桥 下船 · 午饭'},
+ {t:'13:30',k:'see',x:'天龙寺 曹源池庭园',n:'8:30–17:00'},
+ {t:'14:30',k:'see',x:'竹林小径 · 野宫神社'},
+ {t:'15:10',k:'see',x:'祇王寺 苔庭'},
+ {t:'15:50',k:'see',x:'常寂光寺',n:'多至 17:00、16:30 停止受付'},
+ {t:'16:40',k:'see',x:'渡月桥 日落',n:'日落约 16:50'}],
+ tip:'船是露天的，12 月上旬的保津峡很冷，带厚外套、帽子手套；暖房船要 12 月中旬才换上。万一停航，就坐 JR 馬堀 回嵯峨嵐山，把下午的寺院提前。'},
+
+{n:11,date:'12/10',wk:'周四',city:'京都东山',stay:'京都町屋',m:['rail','walk'],items:[
+ {t:'07:00',k:'see',x:'伏见稻荷大社 千本鸟居',n:'全天开放，7 点几乎没人；走到四ツ辻约 1 小时'},
+ {t:'09:30',k:'see',x:'东福寺 通天桥',n:'拝観至 16:00'},
+ {t:'11:30',k:'see',x:'清水寺',n:'6:00 开门'},
+ {t:'13:00',k:'eat',x:'八坂塔一带 午饭'},
+ {t:'14:00',k:'see',x:'八坂神社 · 圆山公园 · 知恩院'},
+ {t:'16:00',k:'see',x:'银阁寺 · 哲学之道（有体力再去）'},
+ {t:'18:00',k:'eat',x:'祇园 花见小路 晚饭'}],
+ tip:'永观堂的夜间拝観 12/6 就结束了，12/10 只剩白天。二三年坂 D7 已走过，可以跳。'},
+
+{n:12,date:'12/11',wk:'周五',city:'和歌山',stay:'和歌山城市酒店',m:['rail'],items:[
+ {t:'08:10',k:'stay',x:'打车 町屋 → 京都站（带 3 件大行李）',n:'周游券和 5 张指定席券 12/9 已经取好，今早不用排窗口，直接上车'},
+ {t:'08:45',k:'rail',x:'特急 HARUKA 京都 08:45 → 新大阪 约 09:15<span class="bdg b-sg">已预约</span>',n:'京都发车<b>只有 08:45 和 09:30 两班</b>，约 30 分。机场特急，每节车厢都有大行李架，带三件大箱正合适'},
+ {t:'09:28',k:'rail',x:'特急黑潮 5 号 新大阪 09:28 → 和歌山 10:34<span class="bdg b-rq">已预约</span>',n:'<b>换乘 13 分钟</b>：两车都走梅田货物线、停新大阪的在来线月台（多为 3・4 号），不用上下楼。<b>没赶上也不怕</b>：同站等黑潮 7 号 10:13→11:15，到绿色窗口免费重划即可'},
+ {t:'10:45',k:'stay',x:'和歌山城市酒店 寄放 3 件大行李',n:'黒田 1-2-17，JR 和歌山站步行 3 分；+81 73 475 1088'},
+ {t:'11:00',k:'see',x:'和歌山城 · 西之丸庭园（红叶溪）· 御桥廊下',n:'庭园和御桥廊下<b>免费、平地</b>；天守阁 410 日元但内部是陡木梯，老人不用勉强'},
+ {t:'12:30',k:'eat',x:'和歌山拉面 午饭',n:'井出商店最有名，站前走约 10 分。猪骨酱油，配早寿司和煮鸡蛋是本地吃法'},
+ {t:'13:30',k:'rail',x:'JR 和歌山 → 紀三井寺（10 分）→ 步行 15 分<span class="bdg b-ok">免预约</span>',n:'きのくに線普通车，在周游券内，班次频繁'},
+ {t:'14:00',k:'see',x:'紀三井寺',n:'8:00–17:00，400 日元、<b>70 岁以上 200 日元</b>。231 级石阶旁有<b>无障碍缆车，可直接上仏殿</b>，展望台俯瞰整个和歌浦'},
+ {t:'15:30',k:'bus',x:'→ 和歌浦：玉津島神社 · 盐灶神社 · 不老桥',n:'巴士约 15 分或打车 10 分。<b>和歌山巴士不在周游券内</b>，现金另付。万叶集就写过的名胜，基本平地'},
+ {t:'16:30',k:'see',x:'雑賀崎灯台 看夕阳',n:'「日本的阿马尔菲」，日落约 16:50。走完整个渔村要爬坡 55 分钟，<b>带老人只到灯台展望广场看一眼</b>；累了直接回市区也行'},
+ {t:'18:00',k:'stay',x:'回酒店入住 · <b>把 3 件大行李交前台寄去大阪</b>',n:'前台办宅急便，12/12 发、<b>12/13 到</b> MONTANA WING YEBISU，酒店只代收一天。<b>熊野的山区路线巴士没有行李舱</b>，大箱必须在这里甩掉；随身只留两天的小包'},
+ {t:'19:00',k:'eat',x:'晚饭'}],
+ tip:'<b>另一种接法</b>：HARUKA 08:45 → 新大阪 09:15 → 黑潮 5 号 09:28 → 和歌山 <b>10:34</b>，早到 41 分钟，但寄行李、办券、划位全要压在 8:45 前。一天里古刹、海景、夕阳、夜城都有。贵志站的小玉电车来回要整整两小时，会吃掉半个下午，这版就不排了——真想去的话，用它换掉纪三井寺和和歌浦这两段。'},
+
+{n:13,date:'12/12',wk:'周六',city:'川汤温泉',stay:'川汤温泉 绿屋山水馆',m:['rail','bus'],items:[
+ {t:'08:48',k:'rail',x:'特急黑潮 1 号 和歌山 08:48 → 紀伊田辺 09:58<span class="bdg b-rq">必须预约</span>',n:'全车指定席。到站后有 17 分钟换巴士。<b>备用</b>：黑潮 3 号 10:05→11:23，接得上 11:35 那班巴士'},
+ {t:'10:15',k:'bus',x:'龙神巴士 紀伊田辺 10:15 → 本宫大社前 约 12:15',n:'全天只有 <b>8:02 / 10:15 / 11:35 / 14:50 / 16:40</b> 五班。不在周游券内，现金约 2,000 日元'},
+ {t:'',k:'bus',x:'<b>赶不上 10:15 的备案</b>：改坐 11:35 那班，约 13:35 到本宫',n:'照样来得及看本宫大社和大斎原，再坐 15:05 或 16:40 的车去川汤，今天的安排不受影响。连黑潮 1 号都没赶上的话，3 号 10:05→紀伊田辺 11:23 也接得上 11:35 这班'},
+ {t:'12:30',k:'eat',x:'本宫 午饭'},
+ {t:'13:30',k:'see',x:'熊野本宫大社 · 大斎原 大鸟居'},
+ {t:'15:05',k:'bus',x:'本宫大社前 15:05 → 川汤温泉 15:16',n:'其余班次 12:57 / 16:40'},
+ {t:'15:30',k:'stay',x:'绿屋山水馆 入住'},
+ {t:'16:00',k:'see',x:'仙人风吕',n:'冬季在河床挖出的露天大风吕，就在旅馆对岸'},
+ {t:'18:00',k:'eat',x:'旅馆会席',n:'一般 18:00 开席，会晚到务必提前打电话'}],
+ tip:'<b>古道挪不到今天，卡在巴士接驳</b>：12:15 到本宫，去发心门王子的接驳车正好同时发车、接不上，下一班要等到 13:46，14:05 才起步，走完就 16:35 了。今天当轻松的抵达日。山区巴士多收现金，备好零钱。'},
+
+{n:14,date:'12/13',wk:'周日',city:'新宫 · 那智',stay:'亀の井ホテル 那智勝浦',m:['bus','rail'],items:[
+ {t:'06:30',k:'eat',x:'旅馆早餐',n:'<b>前一晚请绿屋提前到 6:30</b>；做不到就请他们备饭团带走'},
+ {t:'07:00',k:'bus',x:'川汤温泉 → 本宫大社前 约 07:15',n:'<b>要特别拜托绿屋</b>：它的熊野古道送迎固定是 8:00 / 9:00 / 10:00（可到发心门王子、伏拝王子、本宫大社），8:00 就赶不上 7:25 那班车。请他们破例 7:00 送，或自费打车（约 10 分钟）'},
+ {t:'07:25',k:'bus',x:'川丈线 本宫大社前 07:25 → 新宫站 约 08:55',n:'全天只有 <b>7:25 / 10:00 / 12:15 / 13:25 / 14:45 / 16:10 / 17:35</b> 七班，约 1h30、1,560 日元。不在周游券内'},
+ {t:'09:10',k:'see',x:'熊野速玉大社',n:'新宫站步行 15 分。朱红社殿、梛の大树。神倉神社是 538 级陡阶，带老人跳过'},
+ {t:'10:20',k:'see',x:'徐福公园 · 新宫站一带',n:'就在站旁，歇脚买东西'},
+ {t:'11:27',k:'rail',x:'黑潮 22 号 新宫 11:27 → 紀伊勝浦 11:49<span class="bdg b-rq">必须预约</span>',n:'全车指定席，在周游券内。<b>备用</b>：黑潮 26 号 13:29→13:46（但那智就只剩 1 小时 40 分）；中间另有普通列车，免预约'},
+ {t:'12:00',k:'eat',x:'勝浦 生金枪鱼午饭',n:'川柳 8:00–16:00，站前走 2 分，Have Fun Pass 可用'},
+ {t:'12:40',k:'bus',x:'紀伊勝浦 12:40 → 大门坂 约 12:58',n:'先在站前买「那智地区世界遗产自由乘车券」1,260 日元，当天自由上下'},
+ {t:'13:00',k:'walk',x:'大门坂 石阶上行',n:'600m 石板参道、267 级，两侧 800 年杉木。走到那智大社约 1 小时'},
+ {t:'14:00',k:'see',x:'熊野那智大社 · 青岸渡寺 · 三重塔',n:'大社 6:00–16:30'},
+ {t:'15:15',k:'see',x:'那智瀑布 · 飛瀧神社',n:'落差 133m 日本第一。<b>7:00–16:30，今天的硬边界</b>'},
+ {t:'16:35',k:'bus',x:'那智山 → 紀伊勝浦 约 17:00',n:'回程班次到站牌再确认一次'},
+ {t:'17:15',k:'stay',x:'亀の井ホテル 入住 · 泡汤'}],
+ tip:'早起换来的是那智有整整 3 小时、含大门坂上行，而且每一环都留了缓冲。代价是放弃发心门王子的古道徒步——本宫→新宫的巴士一天只有七班，每班吃掉 1.5 小时，徒步和大门坂装不进同一天。'},
+
+{n:15,date:'12/14',wk:'周一',city:'胜浦 → 大阪',stay:'MONTANA WING YEBISU（恵美須東，2 晚）',m:['rail'],items:[
+ {t:'08:00',k:'eat',x:'睡饱 · 旅馆早餐 · 再泡一次汤',n:'那智昨天已经做完，今早完全是缓冲'},
+ {t:'09:30',k:'see',x:'勝浦朝市 或 紀の松島めぐり游船',n:'游船从勝浦港出发约 55 分；不想动就在旅馆看海'},
+ {t:'11:30',k:'stay',x:'退房 · 行李寄前台'},
+ {t:'12:00',k:'eat',x:'勝浦 生金枪鱼午饭',n:'川柳 8:00–16:00（Have Fun Pass 可用）'},
+ {t:'13:46',k:'rail',x:'特急黑潮 26 号 紀伊勝浦 13:46 → 天王寺 17:35<span class="bdg b-rq">最优先预约</span>',n:'和歌山 16:50、新大阪 17:53。全车指定席。<b>备用</b>：黑潮 30 号 15:21→天王寺 19:04，但那是临时列车、不一定开，所以这班是底线'},
+ {t:'17:45',k:'rail',x:'天王寺 → 新今宫（大阪环状线 1 站）→ 步行 10 分<span class="bdg b-ok">免预约</span>',n:'约每 5 分一班，周游券最后一天仍可用'},
+ {t:'18:15',k:'stay',x:'MONTANA WING YEBISU 入住 · 取回寄送的行李',n:'恵美須東 2-8-9，恵美須町站步行 3 分；入住 16:00–23:30'},
+ {t:'19:30',k:'eat',x:'新世界 串炸（就在楼下）'}],
+ tip:'整个上午都是缓冲，13:46 这班车不可能赶不上。酒店正好在通天阁脚下；想看夜景，阿倍野 HARUKAS 从天王寺站过去几分钟，营业到 22:00。'},
+
+{n:16,date:'12/15',wk:'周二',city:'大阪',stay:'MONTANA WING YEBISU',m:['rail','walk'],items:[
+ {t:'08:40',k:'rail',x:'<b>新今宫</b> → <b>大阪城公园</b>（环状线，往天王寺·鹤桥方向）<span class="bdg b-ok">免预约</span>',n:'酒店走 10 分到新今宫；约 7 站 15 分。周游券最后一天，市内 JR 全程免费'},
+ {t:'09:00',k:'see',x:'大阪城公园 · 天守阁 · 西之丸庭园',n:'9:00–17:00；银杏这时候正好'},
+ {t:'10:40',k:'rail',x:'<b>大阪城公园</b> → <b>京桥</b> → JR 东西线 → <b>大阪天满宫</b><span class="bdg b-ok">免预约</span>',n:'想看造币局的话中途在 <b>樱ノ宫</b> 下，走 15 分；博物馆要提前网上预约'},
+ {t:'11:10',k:'see',x:'中之岛 中央公会堂 · 东洋陶瓷美术馆',n:'大阪天满宫站往南走 10 分；周二开放（周一休）'},
+ {t:'12:40',k:'rail',x:'<b>北新地</b> → JR 东西线 → <b>JR 难波</b><span class="bdg b-ok">免预约</span>',n:'或走到 <b>大阪站</b> 逛梅田再南下'},
+ {t:'13:00',k:'eat',x:'黑门市场 午饭',n:'JR 难波站走 10 分；<b>别坐地铁日本桥，那条不在券内</b>'},
+ {t:'14:30',k:'see',x:'道顿堀 · 心斋桥 采购',n:'从黑门市场走路 8–12 分，不用再坐车'},
+ {t:'17:00',k:'rail',x:'<b>JR 难波</b> 或 <b>今宫</b> → <b>新今宫</b> → 通天阁 · 新世界<span class="bdg b-ok">免预约</span>',n:'新今宫走 10 分到通天阁；灯饰亮起来最好看'},
+ {t:'19:00',k:'eat',x:'新世界 串炸 或 回道顿堀 晚饭'}],
+ tip:'全天只用 JR 环状线＋东西线，一分钱不用另付。大阪地铁（御堂筋线、堺筋线）和近铁、南海都不在券内，恵美須町站、日本桥站、動物園前站都要自费，走到新今宫更划算。太庵这类米其林店通常要提前几个月订位。'},
+
+{n:17,date:'12/16',wk:'周三',city:'大阪 → 东京',stay:'Goenstay Hatagaya（幡ヶ谷）',m:['fly'],items:[
+ {t:'08:45',k:'rail',x:'恵美須町 → 天王寺 / あべの橋',n:'步行 15 分或地铁 2 站'},
+ {t:'09:20',k:'bus',x:'あべの橋 → 伊丹机场 利木津巴士',n:'约 30 分钟，730 日元，比去梅田近得多'},
+ {t:'11:10',k:'fly',x:'<b>NH022</b> 伊丹 → 羽田',n:'12:25 到'},
+ {t:'14:00',k:'see',x:'东京自由活动',n:'幡ヶ谷到新宿 1 站 3 分钟，涩谷、下北泽都在附近'},
+ {t:'19:00',k:'stay',x:'Goenstay Hatagaya 入住'}],
+ tip:'あべの橋的机场巴士比梅田方便。只有一班航班要赶，建议 8:45 就出门，留出堵车余量。'},
+
+{n:18,date:'12/17',wk:'周四',city:'回程',stay:'—',m:['fly'],items:[
+ {t:'05:50',k:'rail',x:'幡ヶ谷 退房 → 新宿 → 品川 → 羽田',n:'约 1 小时；<b>先查首班车</b>，京王新线和京急都是 5 点刚过发车'},
+ {t:'07:20',k:'stay',x:'羽田 办理值机 · 出境'},
+ {t:'09:20',k:'fly',x:'<b>NH923</b> 羽田 → 广州白云 T3',n:'13:50 到'}],
+ tip:'ANA 的国际线在羽田有 T2 和 T3 两种情况，出发前一天再确认自己这班的航站楼。'}];
+
+const TODO=[
+ {g:'这周就要办',items:[
+  '抢 12/9 嵯峨野小火车票（乘车日 1 个月前 0:00 官网开卖，已经开卖）',
+  '确认租车：能装 3 个大箱（Wagon 级）、是否配雪胎、德岛取车京都还车的单程费',
+  '确认 Goenstay Hatagaya 的入住方式（12/1 约 22:00 才到）和 12/17 的首班车时刻',
+  '周游券已购入（12/11–12/15）；丹后那套另外买「伊根伞松观光券」1,700 日元',
+  '查 12/12 紀伊田辺→本宫 的巴士时刻（班次极少，决定当天几点出发）']},
+ {g:'出发前',items:[
+  '划位①最重要：12/14 黑潮 26 号 紀伊勝浦 13:46 → 天王寺 17:35（4 小时，全天只此一班接得上）',
+  '划位②：12/12 黑潮 1 号 和歌山 08:48 → 紀伊田辺 09:58',
+  '划位③：12/11 黑潮 5 号 新大阪 09:28 → 和歌山 10:34',
+  '划位④：12/13 黑潮 22 号 新宫 11:27 → 紀伊勝浦 11:49',
+  '划位⑤：12/11 HARUKA 京都 08:45 → 新大阪 09:15（搜索时把目的地填天王寺或關西空港才找得到）',
+  '12/9 在京都站取周游券：指定开始日 <b>12/11</b>，同时把网上订好的 5 张指定席券一起取出来',
+  '跟大阪 MONTANA WING YEBISU 确认能否代收 12/13 到的行李（12/11 晚从和歌山酒店寄出）',
+  '打电话给绿屋山水馆 0735-42-1011：12/13 能否 7:00 送到本宫大社前（它固定班是 8:00/9:00/10:00），并请早餐提前到 6:30',
+  '丹后：确认套票兑换点在哪，或单买伊根伞松观光券 1,700 日元',
+  '查 12/13 早上 川汤→本宫→发心门王子 的巴士班次',
+  '告知绿屋山水馆 12/12 的到达时间和晚餐时间',
+  '鸣门观潮船：查「見ごろ時間」后再订班次',
+  '确认 12/1 阿波舞会馆冬季有没有夜公演',
+  '造币局博物馆预约（12/15）、太庵订位',
+  '确认停车位：神户元町 KB45、奈良 Darin House（整栋出租）、京都町屋',
+  '姬路城＋好古园联票、和歌山城开放时间再核一遍']},
+ {g:'出发前一天',items:[
+  '行李：京都→和歌山随身带，12/11 晚从和歌山酒店寄大阪；熊野两天只带小包',
+  '熊野段备好现金（山区巴士多为现金）',
+  '下载离线地图、装 JR 西日本 app、存好各酒店电话',
+  '雪胎确认：若无雪胎，12/7 丹后段改走高速、避开山路']}];
+
+const BOOK=[
+ ['12/14','黑潮 26 号','紀伊勝浦 13:46 → 天王寺 17:35','全天唯一接得上的车，4 小时。订不到这班，当天到不了大阪'],
+ ['12/12','黑潮 1 号','和歌山 08:48 → 紀伊田辺 09:58','决定能不能赶上 10:15 进山的巴士'],
+ ['12/13','黑潮 22 号','新宫 11:27 → 紀伊勝浦 11:49','订不到就只能坐 13:29，那智时间砍半'],
+ ['12/11','黑潮 5 号','新大阪 09:28 → 和歌山 10:34','带三件大行李，一定要有座。没赶上就等 7 号 10:13'],
+ ['12/11','HARUKA','京都 08:45 → 新大阪 09:15','唯一不硬性的一趟。有自由席（5–6 号车）、从京都始发，不订也几乎一定有座'],
+];
+
+const TRAINS=[
+{d:'12/11 周五 · 京都 → 和歌山',rows:[
+ ['08:45','特急 HARUKA','京都 → 新大阪 09:15（约 30 分）','建议','京都发车<b>只有 08:45 和 09:30 两班</b>。e5489 搜「京都→新大阪」只给东海道新干线、且显示「无法选择」（JR 东海的线，不在券内），把目的地改成天王寺或關西空港就会出现。<b>备用</b>：自由席 5–6 号车'],
+ ['09:28','特急黑潮 5 号','新大阪 → 和歌山 10:34','必须','换乘 13 分，同为在来线月台。<b>备用</b>：黑潮 7 号 10:13→11:15（没赶上就等这班，绿色窗口免费重划）、9 号 11:13→12:15；或大阪→和歌山紀州路快速，约 1h40、免预约'],
+ ['12:45 前后','きのくに線 普通','和歌山 → 紀三井寺（约 10 分）','免','班次频繁，随到随坐'],
+ ['17:00 前后','きのくに線 普通','紀三井寺 → 和歌山','免','']]},
+{d:'12/12 周六 · 和歌山 → 熊野',rows:[
+ ['08:48','特急黑潮 1 号','和歌山 → 紀伊田辺 09:58','必须','<b>备用</b>：黑潮 3 号 10:05→11:23，接得上 11:35 那班巴士。之后全是巴士，不在券内']]},
+{d:'12/13 周日 · 新宫 → 那智',rows:[
+ ['11:27','特急黑潮 22 号','新宫 → 紀伊勝浦 11:49','必须','<b>备用</b>：黑潮 26 号 13:29→13:46（那智只剩 1 小时 40 分，大门坂去不成）；中间另有普通列车，免预约']]},
+{d:'12/14 周一 · 胜浦 → 大阪',rows:[
+ ['13:46','特急黑潮 26 号','紀伊勝浦 → 天王寺 17:35','必须','和歌山 16:50、新大阪 17:53。<b>备用</b>：黑潮 30 号 15:21→天王寺 19:04，<b>临时列车、不一定开</b>'],
+ ['17:45','大阪環状線','天王寺 → 新今宫（1 站）','免','约每 5 分一班']]},
+{d:'12/15 周二 · 大阪市内（周游券最后一天）',rows:[
+ ['08:40','大阪環状線','新今宫 → 大阪城公园（约 15 分）','免','往天王寺·鹤桥方向，约 7 站'],
+ ['10:40','環状線 + JR 東西線','大阪城公园 → 京桥 → 大阪天满宫','免','想看造币局就在樱ノ宫下车'],
+ ['12:40','JR 東西線','北新地 → JR 难波','免','或走到大阪站逛梅田再南下'],
+ ['17:00','大和路線 / 環状線','JR 难波 或 今宫 → 新今宫','免','']]},
+];
+
+const NOPASS=[
+ ['12/11','和歌山巴士','和歌浦、雑賀崎来回','现金'],
+ ['12/12','龙神巴士','紀伊田辺 → 本宫大社前','约 2,000 日元'],
+ ['12/12','龙神巴士','本宫大社前 → 川汤温泉','现金'],
+ ['12/13','旅馆送迎 或 出租车','川汤 → 本宫大社前','送迎固定 8:00/9:00/10:00'],
+ ['12/13','川丈线巴士','本宫大社前 → 新宫站','1,560 日元'],
+ ['12/13','那智地区自由乘车券','那智駅 ～ 那智山 当天自由上下','1,260 日元'],
+ ['12/15','大阪地铁','御堂筋线、堺筋线等','完全不在券内'],
+ ['全程','东海道新干线','京都 ⇄ 新大阪（JR 东海）','不能用，只能坐在来线'],
+];
+
+const STAYS=[
+ ['D1','11/30','东京','Goenstay Hatagaya（幡ヶ谷）','1 晚'],
+ ['D2','12/1','德岛','德岛站前大和 ROYNET 酒店','1 晚'],
+ ['D3–D4','12/2–12/3','神户','元町 KB45 民宿','2 晚'],
+ ['D5–D6','12/4–12/5','奈良','Darin House（西大寺国見町 1-8-11）','2 晚'],
+ ['D7–D11','12/6–12/10','京都','鸭川高濑川畔町屋','5 晚'],
+ ['D12','12/11','和歌山','和歌山城市酒店（黒田 1-2-17）','1 晚'],
+ ['D13','12/12','川汤温泉','绿屋山水馆','1 晚'],
+ ['D14','12/13','那智胜浦','亀の井ホテル 那智勝浦','1 晚'],
+ ['D15–D16','12/14–12/15','大阪','MONTANA WING YEBISU（恵美須東 2-8-9）','2 晚'],
+ ['D17','12/16','东京','Goenstay Hatagaya（幡ヶ谷）','1 晚']];
+
+const TICKETS=[
+ ['关西广域周游券','12,000 日元 / 5 天','<b>已购入</b>，12/11–12/15。覆盖区域内 JR 特急·新快速·快速·普通、山阳新干线新大阪⇄冈山、和歌山电铁、京都丹后铁道、智头急行、西日本 JR 巴士一般路线。<b>不含</b>东海道新干线（京都⇄新大阪）、大阪地铁、熊野的私营巴士'],
+ ['黑潮号全车指定席','含在券内，但必须划位','2022 年 3 月起黑潮<b>取消自由席</b>，没划位不能上车。全部班次见「班次」页'],
+ ['伊根伞松观光券','1,700 日元','伊根湾游览船＋伞松公园缆车＋成相寺登山巴士。单买要 2,000'],
+ ['那智地区世界遗产自由乘车券','1,260 日元','那智駅～那智山巴士自由上下，12/14 用'],
+ ['熊野段巴士','现金另付','紀伊田辺→川汤约 2,000、本宫→新宫 1,560、川汤→发心门约 470。都不在任何周游券内'],
+ ['Have Fun 和歌山','约 850 日元（套票加购）','三选一：和歌山城＋拉面＋勝浦川柳最实用']];
+
+const HOURS=[
+ ['清水寺','6:00 开门','全年最早，早起的最大回报'],
+ ['伏见稻荷','全天开放','7:00 前千本鸟居几乎无人'],
+ ['琉璃光院','10:00–17:00（16:30 截止）','特别拝観只到 12/13'],
+ ['东福寺 通天桥','至 16:00',''],
+ ['金阁寺','9:00–17:00',''],
+ ['天龙寺','8:30–17:00',''],
+ ['姬路城','9:00–17:00','入城只到 16:00'],
+ ['和歌山城 天守阁','9:00–17:30','入场至 17:00'],
+ ['大阪城 天守阁','9:00–17:00',''],
+ ['伊根湾游览船','9:00–16:00','每小时 0 分、30 分'],
+ ['勝浦 川柳','8:00–16:00','不定休'],
+ ['关西日落','约 16:50','12 月上旬']];
+
+const LINKS=[
+{g:'订票 · 划位（最要紧的几个）',rows:[
+ {n:'e5489 — JR 西日本网上订座',d:'黑潮号 5 趟指定席都在这里订；搜不到京都→新大阪时，把终点改成天王寺或關西空港',l:[['off','预约入口','https://www.jr-odekake.net/goyoyaku/e5489/reservation/index.html'],['off','e5489 首页','https://www.jr-odekake.net/goyoyaku/']]},
+ {n:'嵯峨野观光铁道（小火车）',d:'乘车日 1 个月前 0:00 开卖；2026 年度只有 12/16 运休',l:[['off','官网','https://www.sagano-kanko.co.jp/']]},
+ {n:'保津川下り（保津川漂流）',d:'12/9 属普通定期船期，9 人以下不接受预约，现场按顺序上船；涨水会停航',l:[['gov','龟冈市官网','https://www.city.kameoka.kyoto.jp/soshiki/29/3540.html'],['gov','龟冈观光协会','https://www.kameoka.info/seeing/river.php'],['gov','小火车→乘船场接驳 PDF','https://www.kameoka.info/seeing/transit.pdf']]},
+ {n:'うずしお観潮船（鸣门漩涡）',d:'先看潮见表定「见ごろ时间」，再订班次',l:[['off','潮见表','https://www.uzusio.com/siomi/'],['off','预约','https://www.uzusio.com/yoyaku/'],['off','官网','https://www.uzusio.com/']]},
+ {n:'丹海观光 — 伊根湾游览船 · 天桥立观光船 · 伞松缆车',d:'末班 16:00；伊根伞松观光券 1,700 日元',l:[['off','官网','https://www.tankai.jp/trip/']]}]},
+
+{g:'熊野 · 巴士与古道（班次最少，优先查）',rows:[
+ {n:'熊野本宫观光协会',d:'本宫一带所有巴士时刻、古道分段，这趟最实用的一个站',l:[['off','本宫出发各地巴士','https://www.hongu.jp/access/to-hongu/bus/'],['off','发心门王子→本宫大社','https://www.hongu.jp/kumanokodo/walk/hosshin/'],['off','首页','https://www.hongu.jp/']]},
+ {n:'龙神巴士',d:'12/12 紀伊田辺 → 本宫大社前、本宫 → 川汤',l:[['off','官网','https://www.ryujinbus.com/']]},
+ {n:'明光巴士 熊野古道线时刻表',d:'白浜·田辺 → 栗栖川 → 本宫大社前',l:[['off','时刻表 PDF','https://meikobus.jp/common/pdf/kumanokodo/timetable_kumanokodo.pdf']]},
+ {n:'熊野御坊南海巴士',d:'12/13 本宫 → 新宫（川丈线）、紀伊勝浦 → 那智山',l:[['off','熊野区域','https://kumanogobobus.nankai-nanki.jp/local/%E7%86%8A%E9%87%8E%E3%82%A8%E3%83%AA%E3%82%A2/'],['gov','时刻表检索','https://mb.jorudan.co.jp/os/bus/3014/']]},
+ {n:'田辺市熊野旅游局（繁体中文）',d:'熊野古道官方中文说明，路线、住宿、行李寄送',l:[['off','繁中官网','https://tb-kumano.jp/tw/']]},
+ {n:'熊野那智大社',d:'大社 6:00–16:30；那智瀑布 7:00–16:30',l:[['off','官网','https://kumanonachitaisha.or.jp/']]},
+ {n:'熊野本宫大社',d:'12/12 下午',l:[['gov','日本政府观光局','https://www.japan.travel/spot/980/']]},
+ {n:'熊野速玉大社',d:'12/13 上午，新宫站步行 15 分',l:[['gov','和歌山县 官方导览 PDF','https://www.pref.wakayama.lg.jp/prefg/500700/d00217764_d/fil/Leaflet_hayatama.pdf']]}]},
+
+{g:'德岛 · 神户 · 姬路',rows:[
+ {n:'鸣门市官方观光网',d:'观潮船、渦の道都在这里',l:[['gov','观潮船页','https://naruto-tourism.jp/jp/spot/15442']]},
+ {n:'阿波舞会馆 · 眉山缆车',d:'冬季夜公演场次要确认',l:[['q','搜官网','阿波おどり会館 公式 眉山ロープウェイ']]},
+ {n:'渦の道（海上步道）',d:'不受潮汐影响的备选',l:[['q','搜官网','渦の道 公式 営業時間']]},
+ {n:'淡路梦舞台 · 本福寺水御堂',d:'安藤忠雄两处',l:[['q','搜官网','淡路夢舞台 公式']]},
+ {n:'姬路城 · 好古园',d:'9:00–17:00，入城只到 16:00；两处有联票',l:[['q','搜官网','姫路城 公式 好古園 共通券']]},
+ {n:'北野异人馆',d:'风见鸡馆、萌黄馆',l:[['q','搜官网','神戸北野異人館 公式']]},
+ {n:'摩耶山 掬星台 · 摩耶缆车',d:'周二运休，12/3 是周四正常',l:[['q','搜官网','摩耶山 掬星台 まやビューライン 公式']]}]},
+
+{g:'奈良',rows:[
+ {n:'东大寺',d:'冬季 8:00 开门',l:[['off','官网','https://www.todaiji.or.jp/']]},
+ {n:'春日大社',d:'本殿 500 日元',l:[['off','官网','https://www.kasugataisha.or.jp/']]},
+ {n:'兴福寺',d:'五重塔 · 国宝馆',l:[['q','搜官网','興福寺 奈良 公式 拝観']]},
+ {n:'唐招提寺',d:'离 Darin House 开车 5–10 分',l:[['q','搜官网','唐招提寺 公式 拝観時間']]},
+ {n:'药师寺',d:'同西ノ京，顺路',l:[['q','搜官网','薬師寺 奈良 公式 拝観時間']]},
+ {n:'平城宫跡历史公园',d:'朱雀门，住处隔壁，免费',l:[['q','搜官网','平城宮跡歴史公園 公式']]}]},
+
+{g:'京都 · 宇治',rows:[
+ {n:'京都观光 Navi（京都市官方）',d:'各寺院特别拝観、点灯期间最准的一处',l:[['gov','官方观光网','https://ja.kyoto.travel/']]},
+ {n:'瑠璃光院',d:'秋季特别拝観 10/1–12/13；<b>预约制只在 11/13–12/6</b>，12/8 可直接买票；2,000 日元、<b>只收现金</b>、无停车场',l:[['q','搜官网','瑠璃光院 公式 秋の特別拝観']]},
+ {n:'清水寺',d:'6:00 开门，全年最早',l:[['off','官网','https://www.kiyomizudera.or.jp/']]},
+ {n:'伏见稻荷大社',d:'全天开放',l:[['gov','日本政府观光局','https://www.japan.travel/tw/spot/1128/']]},
+ {n:'天龙寺',d:'8:30–17:00，曹源池庭园',l:[['gov','日本政府观光局','https://www.japan.travel/tw/spot/1131/']]},
+ {n:'平等院',d:'凤凰堂内部拝観另排队、限时段',l:[['q','搜官网','平等院 公式 鳳凰堂内部拝観']]},
+ {n:'东福寺',d:'通天桥拝観至 16:00',l:[['q','搜官网','東福寺 公式 通天橋 拝観']]},
+ {n:'三千院 · 宝泉院',d:'大原，额缘庭园',l:[['q','搜官网','三千院 公式 宝泉院 大原']]},
+ {n:'贵船神社',d:'春日灯笼石阶',l:[['q','搜官网','貴船神社 公式']]},
+ {n:'叡山电车',d:'八瀬比叡山口 · 贵船口；红叶隧道',l:[['q','搜官网','叡山電車 公式 時刻表']]},
+ {n:'祇王寺 · 常寂光寺',d:'岚山苔庭与红叶寺，多至 17:00',l:[['q','搜官网','祇王寺 公式 常寂光寺']]},
+ {n:'银阁寺 · 知恩院 · 八坂神社',d:'东山一带',l:[['q','搜官网','銀閣寺 公式 慈照寺']]}]},
+
+{g:'天桥立 · 和歌山 · 大阪',rows:[
+ {n:'天桥立 View Land',d:'吊椅约 850 日元，<b>不含在丹后通票里</b>',l:[['q','搜官网','天橋立ビューランド 公式 営業時間']]},
+ {n:'和歌山城',d:'西之丸庭园、御桥廊下免费；天守阁 410 日元',l:[['gov','日本政府观光局','https://www.japan.travel/tw/spot/957/']]},
+ {n:'紀三井寺',d:'400 日元、70 岁以上 200；有无障碍缆车',l:[['q','搜官网','紀三井寺 公式 ケーブル 拝観']]},
+ {n:'大阪观光局（官方）',d:'市内各景点开放时间最准',l:[['gov','繁中官网','https://osaka-info.jp/tw/']]},
+ {n:'大阪城天守阁',d:'9:00–17:00',l:[['gov','大阪观光局','https://osaka-info.jp/tw/spot/osaka-castle-main-keep/']]},
+ {n:'通天阁 · 新世界',d:'就在酒店楼下',l:[['q','搜官网','通天閣 公式 営業時間']]},
+ {n:'造币局 博物馆',d:'12/15 周二，要提前网上预约',l:[['q','搜官网','造幣局 大阪 博物館 見学 予約']]},
+ {n:'中央公会堂 · 东洋陶瓷美术馆',d:'中之岛，周一休、周二开',l:[['q','搜官网','大阪市中央公会堂 公式 東洋陶磁美術館']]},
+ {n:'黑门市场',d:'JR 难波站走 10 分',l:[['q','搜官网','黒門市場 公式']]}]}];
+
+const FOOD=[
+{g:'东京 幡ヶ谷　D1 11/30 晚 · D17 12/16 晚',sub:'D1 约 22:00 才到，别指望正经吃饭；D17 有一整个下午自由',rows:[
+ {n:'幡ヶ谷 六号通商店街',c:'快',d:'站前老商店街，深夜还有拉面和定食。22 点到，这里和便利店是现实选项',p:'先在羽田或新宿买好三位老人的早餐和水，民宿未必有厨房',q:'幡ヶ谷 六号通商店街 ラーメン 深夜'},
+ {n:'新宿 · 涩谷　D17 下午',c:'正餐',d:'幡ヶ谷到新宿一站 3 分钟。想吃顿好的就在这天',p:'老人多的话避开周末的涩谷人潮，新宿百货地下和高层餐厅层最稳：有椅子、有电梯、不排队',q:'新宿 高島屋 レストラン街'}]},
+
+{g:'德岛　D2 12/1（周二）晚',sub:'这天我核对了定休，有两家正好撞上',rows:[
+ {n:'東大 大道本店',c:'名物',d:'德岛拉面「茶系」代表。猪骨酱油浓汤配生鸡蛋和白饭，是本地吃法。<b>这天最稳的一家</b>',p:'11:00–次日 4:00、<b>全年无休</b>，德岛站步行约 15 分。你们 17:30 吃饭完全来得及',q:'東大 大道本店 徳島ラーメン'},
+ {n:'中華そばいのたに 本店',c:'名物',d:'德岛拉面最有名的老店，但<b>这趟吃不到</b>',p:'10:30–<b>17:00</b>（卖完就关），等于只做午市。你们 16:00 才下眉山，赶不上',q:'中華そばいのたに 本店 徳島'},
+ {n:'支那そば三八',c:'名物',d:'「黄系」，清爽好入口，本来很适合老人',p:'<b>周二定休</b>——12/1 正好是周二，去不了',q:'支那そば三八 徳島'},
+ {n:'一鸿（阿波尾鸡）',c:'正餐',d:'阿波尾鸡是德岛地鸡，点「骨付き阿波尾鶏」炭烤',p:'站前一带，有桌椅。想吃顿正经晚饭就这家，比拉面适合三位老人',q:'一鴻 徳島駅前 阿波尾鶏'}]},
+
+{g:'神户 · 姬路　D3–D5 12/2–12/4',sub:'住元町两晚，午餐在姬路和北野',rows:[
+ {n:'三宫 神户牛',c:'正餐',d:'想吃和牛就这里。<b>Steakland 神户馆</b>平价铁板烧、不用订；<b>モーリヤ</b>老店要提前订',p:'D4 晚安排的就是这顿。铁板烧是吧台高脚椅，腿脚不便的订包间或选有普通桌的店',q:'三宮 神戸牛 ステーキランド モーリヤ'},
+ {n:'南京町 老祥記 豚饅',c:'快',d:'1915 年的猪肉包，一口一个。南京町就在元町住处旁',p:'<b>排队常 20–40 分钟</b>、下午卖完就关。D5 中午路过时让年轻人排队，老人先去坐着',q:'老祥記 南京町 豚饅'},
+ {n:'北野 老街咖啡 · 下午茶',c:'甜点',d:'D5 上午看完异人馆，就在坡上喝茶歇脚。神户是日本洋菓子重镇',p:'北野是<b>连续上坡</b>，三位老人走完异人馆需要坐下来缓一缓，这顿别省',q:'北野 異人館 カフェ 神戸'},
+ {n:'姬路おでん · 穴子　D4 午',c:'名物',d:'姬路关东煮蘸姜酱油；濑户内的烤鳗鱼饭也是当地名物',p:'姬路城出来往站前走都有。城内没有正经餐厅，别指望在城里吃',q:'姫路おでん 穴子 姫路駅'},
+ {n:'明石烧（舞子）',c:'名物',d:'比章鱼烧软嫩，蘸高汤吃。D3 傍晚在舞子公园看大桥时顺路',p:'明石一带店多，舞子公园附近少，想吃就别拖到天黑',q:'明石焼 舞子 明石'}]},
+
+{g:'奈良　D5 12/4 晚 · D6 12/5 全天',sub:'住大和西大寺，不在奈良町。晚饭在住处这边解决最省事',rows:[
+ {n:'大和西大寺站 一带',c:'正餐',d:'近铁大和西大寺是大站，站内外有商业设施和餐厅，<b>走回 Darin House 几分钟</b>',p:'D5 傍晚从神户开到约 17:00，别再开车进奈良町找饭。这边吃完走回去最轻松',q:'大和西大寺駅 レストラン 奈良'},
+ {n:'柿叶寿司（平宗 / たなか）',c:'名物',d:'柿叶包的鲭鱼・鲑鱼押寿司，奈良最具代表的东西。常温能放，<b>买一盒当 D6 路上的午餐也行</b>',p:'奈良町和近铁奈良站有店，车站卖打包盒。不生不冷，老人接受度高',q:'柿の葉寿司 平宗 奈良'},
+ {n:'中谷堂 よもぎ餅',c:'甜点',d:'现场高速捣年糕，围一圈人看。<b>表演本身就值得看</b>，艾草麻糬刚出炉最好吃',p:'近铁奈良站商店街，D6 中午在奈良町一带顺路。一个一百多日元，站着吃',q:'中谷堂 よもぎ餅 奈良'},
+ {n:'三轮素面 · 茶粥',c:'正餐',d:'奈良的素面细软、茶粥清淡，<b>这两样是整趟最好消化的一餐</b>',p:'奈良町一带的町屋餐厅多做这个。注意很多是<b>榻榻米座敷</b>，订位时问有没有桌椅',q:'三輪そうめん 茶粥 奈良町'}]},
+
+{g:'宇治 · 京都　D7–D11 12/6–12/10',sub:'住鸭川高濑川畔町屋，先斗町木屋町步行可达',rows:[
+ {n:'中村藤吉本店（宇治）',c:'名物',d:'抹茶甜点的标杆，生茶果冻最有名。D7 中午在宇治',p:'<b>排队久、发整理券</b>。平等院出来直奔，或改去伊藤久右衛門、通円，都在宇治桥一带',q:'中村藤吉本店 宇治'},
+ {n:'汤豆腐（南禅寺 / 岚山）',c:'正餐',d:'<b>带老人的京都第一推荐</b>：热、清淡、慢慢吃，店里都是庭园',p:'南禅寺 顺正・奥丹，岚山 嵯峨豆腐 稲。多为座敷，<b>订位时说要桌椅席</b>。午市比晚市便宜很多',q:'南禅寺 順正 湯豆腐 京都'},
+ {n:'先斗町 · 木屋町',c:'正餐',d:'从住处走出去就是。小料理和おばんざい（京都家常菜拼盘），一人一份不用点很多',p:'先斗町巷子窄、很多店在<b>二楼且只有陡楼梯</b>，带老人订位先问清楼层',q:'先斗町 おばんざい 京都'},
+ {n:'锦市场',c:'快',d:'「京都的厨房」，边走边吃；也能买熟食回町屋吃',p:'多数 10:00–17:00、周三部分休。<b>人挤、通道窄</b>，推行李或腿脚慢的避开周末午后',q:'錦市場 京都 営業時間'},
+ {n:'伏见稻荷 稻荷寿司 · 鳗鱼',c:'名物',d:'油豆腐皮包的稻荷寿司是这里的名物。D11 清晨 7 点进山，下来正好吃',p:'参道店铺多 9:00 后才开，<b>7 点上山时是空的</b>，先爬后吃',q:'伏見稲荷 参道 いなり寿司'},
+ {n:'茶寮都路里 · 一保堂',c:'甜点',d:'祇园抹茶芭菲；一保堂可以坐下来喝正式的煎茶',p:'都路里祇园本店<b>常排长队</b>，高台寺店人少些。D7 傍晚在祇园一带顺路',q:'茶寮都路里 祇園 一保堂'}]},
+
+{g:'天桥立 · 伊根　D8 12/7',sub:'12 月初正好开蟹季，这天是整趟最该吃海鲜的一天',rows:[
+ {n:'松叶蟹 · 间人蟹',c:'名物',d:'<b>11 月 6 日解禁，12 月初正当季</b>。丹后是产地，和在大阪吃完全两回事',p:'整只蟹套餐很贵且耗时，<b>当天行程很满</b>；想吃就订午市的蟹丼或半只套餐，别上两小时的会席',q:'天橋立 松葉がに ランチ 丹後'},
+ {n:'智恩寺 门前 知恵の餅',c:'甜点',d:'四軒茶屋的小豆麻糬，配茶几百日元。D8 上午 10:15 看完智恩寺就在门口',p:'店小、位子少，赶时间就打包。<b>这天只有南岸这一个喘息点</b>',q:'智恩寺 知恵の餅 四軒茶屋'},
+ {n:'伊根 舟屋 海鲜',c:'正餐',d:'伊根湾的鱼当天上岸。游览船 15:30、下船后约 16:15',p:'<b>伊根的店大多 14:00 就不接客、天黑前全关</b>，16:15 之后几乎没得吃。这天午餐要吃饱，晚饭留到回京都（19:15 到）',q:'伊根 舟屋 海鮮 ランチ'}]},
+
+{g:'和歌山　D12 12/11（周五）',sub:'午餐和晚餐都在和歌山市区，定休我核对过了',rows:[
+ {n:'井出商店',c:'名物',d:'和歌山拉面的代表，猪骨酱油浓汤。<b>配早寿司和煮鸡蛋是本地吃法</b>，桌上自取、吃完算钱',p:'11:30–22:00、<b>周四定休</b>——12/11 是周五，<b>开</b>。JR 和歌山站步行约 10 分，午餐晚餐都能用',q:'井出商店 和歌山ラーメン'},
+ {n:'アロチ本家丸髙',c:'名物',d:'另一派的酱油清汤，老饕常说比井出更对味',p:'周一休，而且<b>周五只做晚市（17:30 起）</b>——12/11 中午去不了，晚饭可以',q:'アロチ本家丸高 和歌山'},
+ {n:'めはり寿司',c:'名物',d:'高菜叶裹的饭团，熊野一带的便当。<b>和歌山先买两个，第二天进山路上吃</b>',p:'车站和超市都有卖。D13 进山后 12:15 才到本宫，手上有吃的会轻松很多',q:'めはり寿司 和歌山 熊野'},
+ {n:'京橋 幸太郎',c:'名物',d:'车库前系的另一家，汤更清',p:'11:30–15:00 / 18:00–24:00、周一休。离站要坐巴士约 10 分，<b>带老人不如就近井出</b>',q:'京橋 幸太郎 和歌山ラーメン'}]},
+
+{g:'熊野 本宫 · 川汤　D13 12/12',sub:'这一带选择极少，错过时间就真没得吃',rows:[
+ {n:'本宫大社前 门前食堂',c:'快',d:'めはり寿司、茶粥、素面一类。12:30 吃饭，13:30 看大社',p:'<b>山里的店多半 15:00 前就关</b>，而且现金。12:15 到本宫后先吃再拜，顺序别反',q:'熊野本宮大社 門前 食事 めはり寿司'},
+ {n:'川汤 绿屋山水馆 会席',c:'含餐',d:'旅馆晚餐，一般 18:00 开席',p:'<b>会晚到务必提前打电话</b> 0735-42-1011。另外这通电话里顺便确认 D14 早餐提前到 6:30',q:'川湯温泉 みどりや 山水館'}]},
+
+{g:'新宫 · 那智胜浦　D14 12/13 · D15 12/14',sub:'胜浦是生金枪鱼卸货港，这顿是整趟海鲜的高潮',rows:[
+ {n:'川柳',c:'名物',d:'生金枪鱼。<b>D14 中午和 D15 中午都安排了这家</b>，胜浦站步行 2 分',p:'8:00–16:00、不定休。<b>Have Fun 和歌山套票可用</b>。D14 是 12:00–12:40 的窄窗口，先点先走',q:'川柳 那智勝浦 まぐろ'},
+ {n:'まぐろ三昧 那智',c:'名物',d:'川柳满了或休息时的替补，同样做生金枪鱼',p:'胜浦站一带。<b>D14 只有 40 分钟吃饭</b>，进门前先看清有没有位，没位立刻换',q:'まぐろ三昧 那智 勝浦'},
+ {n:'新宫 东宝茶屋 · 秋刀鱼寿司',c:'名物',d:'熊野的秋刀鱼熟寿司，和めはり寿司是一对。D14 上午 10:20 在新宫站一带有一小时',p:'这一小时本来是缓冲，<b>能吃上算赚到，赶不上不要硬凑</b>——11:27 的黑潮不能误',q:'新宮 東宝茶屋 さんま寿司'},
+ {n:'亀の井ホテル 那智勝浦 晚餐',c:'含餐',d:'D14 晚住这里，含餐、有海景和温泉',p:'17:15 入住。<b>D15 上午全是缓冲</b>，可以睡饱再泡一次汤',q:'亀の井ホテル 那智勝浦'}]},
+
+{g:'大阪　D15–D16 12/14–12/15',sub:'住新世界通天阁脚下，楼下就是串炸街',rows:[
+ {n:'新世界 串炸（だるま / 八重勝）',c:'名物',d:'<b>就在酒店楼下</b>。だるま是总本店、八重勝常排队。D15 和 D16 晚餐都排了这一带',p:'<b>酱汁不能二次蘸</b>，这是规矩。多为吧台高脚椅，人均 2,000 日元上下、多收现金',q:'新世界 串カツ だるま 八重勝'},
+ {n:'黑门市场',c:'快',d:'海鲜、河豚、水果，边走边吃。D16 中午安排在这里',p:'多数 9:00–18:00、<b>周日部分休</b>。JR 难波站走 10 分——<b>别坐地铁日本桥，那条不在周游券里</b>',q:'黒門市場 大阪 営業時間'},
+ {n:'道顿堀 章鱼烧 · 大阪烧',c:'名物',d:'D16 下午在心斋桥采购时顺路。章鱼烧站着吃，大阪烧要坐下来',p:'道顿堀<b>人流极大</b>，三位老人容易走散，约好集合点再分头',q:'道頓堀 たこ焼き お好み焼き'},
+ {n:'阿倍野 HARUKAS 高层餐厅',c:'正餐',d:'想在大阪吃一顿安静的正餐就上这里，顺便看夜景',p:'天王寺站直通、营业到 22:00。<b>有电梯、有椅子、不用排长队</b>，比道顿堀适合老人',q:'あべのハルカス レストラン 天王寺'}]}];
+
+/* ---------- 渲染 ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>s.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
+const TRIP=d=>new Date(2026,d<32?10:11,d<32?30:1); // 仅用于“今天”定位
+
+function dayKey(n){const base=new Date(2026,10,30);base.setDate(base.getDate()+n-1);return base;}
+function todayIndex(){const t=new Date();t.setHours(0,0,0,0);
+  for(const d of DAYS){const k=dayKey(d.n);k.setHours(0,0,0,0);if(+k===+t)return d.n}return 0}
+
+function renderPlan(){
+  const ti=todayIndex();
+  $('#v-plan').innerHTML=DAYS.map(d=>{
+    const items=d.items.map(i=>`<div class="it"><span class="tm num">${i.t||''}</span><span class="ic k-${i.k}">${ICON[i.k]||'●'}</span><span class="itx">${i.x}${i.n?`<span class="note">${i.n}</span>`:''}</span></div>`).join('');
+    return `<details class="day${d.n===ti?' today':''}" id="d${d.n}" open data-search="${esc((d.city+d.stay+d.items.map(i=>i.x+(i.n||'')).join('')+(d.tip||'')).replace(/<[^>]+>/g,''))}">
+      <summary class="dh"><span class="dn">D${d.n}</span>
+      <span class="dmeta"><span class="dtitle">${d.city}<span class="ddate">${d.date} ${d.wk}</span>${d.m.map(m=>`<span class="ic k-${m}">${ICON[m]}</span>`).join('')}</span>
+      <span class="dstay">🛏 ${d.stay}</span></span><span class="chev">▸</span></summary>
+      <div class="dbody">${items}${d.tip?`<div class="alert"><b>提醒 · </b>${d.tip}</div>`:''}</div></details>`;
+  }).join('');
+  document.querySelectorAll('.dh').forEach(s=>s.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()}));
+}
+
+function renderTodo(){
+  let saved={};try{saved=JSON.parse(localStorage.getItem('kansai18')||'{}')}catch(e){}
+  $('#v-todo').innerHTML=TODO.map((g,gi)=>`<div class="grp"><div class="gh">${g.g}</div>${
+    g.items.map((t,i)=>{const id=`t${gi}_${i}`;const on=saved[id];
+      return `<label class="todo${on?' done':''}" data-search="${esc(t)}"><input type="checkbox" id="${id}"${on?' checked':''}><span class="t">${t}</span></label>`}).join('')}</div>`).join('')
+    +`<p class="hint">打勾会存在这台设备的浏览器里，换手机不会同步。</p>`;
+  $('#v-todo').addEventListener('change',e=>{
+    if(e.target.type!=='checkbox')return;
+    e.target.closest('.todo').classList.toggle('done',e.target.checked);
+    try{const s=JSON.parse(localStorage.getItem('kansai18')||'{}');s[e.target.id]=e.target.checked;localStorage.setItem('kansai18',JSON.stringify(s))}catch(err){}
+  });
+}
+
+function renderTrains(){
+  const bd=v=>v==='必须'?'<span class="bdg b-rq">必须预约</span>':v==='建议'?'<span class="bdg b-sg">建议预约</span>':'<span class="bdg b-ok">免预约</span>';
+  $('#v-train').innerHTML=
+   `<div class="grp"><div class="gh">必须划位的 5 趟 · 按优先级</div>`
+   + BOOK.map((r,i)=>`<div class="it" data-search="${esc(r.join(' '))}"><span class="rank">${i+1}</span><span class="itx"><b>${r[0]} ${r[1]}</b>　${r[2]}<span class="note">${r[3]}</span></span></div>`).join('')
+   + `<div class="alert"><b>黑潮全车指定席</b>，2022 年 3 月起取消自由席，没划位不能上车。划位次数不限，但券面只印 6 个 ★，这 5 趟刚好够。12/11 在京都站绿色窗口一次办完，跟窗口说「最後列の席をお願いします」，椅背后面能放行李箱。<br><br><b>万一订满</b>：可以到绿色窗口买「立席特急券」上车，站在车厢连接处（发售与否不固定，车内有空位也不能坐）。新宫、紀伊勝浦这类始发或南段小站上车的，满员概率很低。</div></div>`
+   + TRAINS.map(g=>`<div class="grp"><div class="gh">${g.d}</div><div class="tw"><table>
+      <tr><th>发车</th><th>班次</th><th>区间</th><th>预约</th><th>备用 · 备注</th></tr>
+      ${g.rows.map(r=>`<tr data-search="${esc(r.join(' ').replace(/<[^>]+>/g,''))}"><td class="n">${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${bd(r[3])}</td><td>${r[4]||'—'}</td></tr>`).join('')}
+      </table></div></div>`).join('')
+   + `<div class="grp"><div class="gh">不在周游券内 · 要另付</div><div class="tw"><table>
+      <tr><th>日期</th><th>交通</th><th>区间</th><th>费用</th></tr>
+      ${NOPASS.map(r=>`<tr data-search="${esc(r.join(' '))}"><td class="n">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}
+      </table></div><p class="hint">熊野山区的巴士多半只收现金，进山前备好零钱。</p></div>`;
+}
+
+function renderStay(){
+  $('#v-stay').innerHTML=`<div class="grp"><div class="gh">住宿一览</div><div class="tw"><table>
+   <tr><th>日</th><th>日期</th><th>城市</th><th>住处</th><th>晚数</th></tr>
+   ${STAYS.map(r=>`<tr data-search="${esc(r.join(' '))}"><td class="n">${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="n">${r[4]}</td></tr>`).join('')}
+   </table></div><p class="hint">九段住宿全部定好。大阪在通天阁脚下，从天王寺过去 JR 一站；东京在幡ヶ谷，到新宿一站、到羽田约 1 小时。</p></div>`;
+}
+
+function renderRef(){
+  $('#v-ref').innerHTML=`
+  <div class="grp"><div class="gh">票券</div><div class="tw"><table>
+   <tr><th>票</th><th>价格</th><th>说明</th></tr>
+   ${TICKETS.map(r=>`<tr data-search="${esc(r.join(' '))}"><td><b>${r[0]}</b></td><td class="n">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+  </table></div></div>
+  <div class="grp"><div class="gh">开放时间速查</div><div class="tw"><table>
+   <tr><th>地点</th><th>时间</th><th>备注</th></tr>
+   ${HOURS.map(r=>`<tr data-search="${esc(r.join(' '))}"><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+  </table></div></div>
+  <div class="grp"><div class="gh">随身提醒</div>
+   <div class="it"><span class="ic k-rail">🚆</span><span class="itx">黑潮号是在来线特急，<b>行李不需要另购行李票</b>；订座选每节车厢最后一排，后面能放大箱<span class="note">只有东海道、山阳、九州、西九州新干线才有特大行李规定</span></span></div>
+   <div class="it"><span class="ic k-bus">🚌</span><span class="itx">熊野山区巴士没有行李舱，12/11 务必把大箱寄去大阪</span></div>
+   <div class="it"><span class="ic k-drive">🚗</span><span class="itx">丹后、美山方向 12 月可能积雪，没雪胎就别上山路</span></div>
+   <div class="it"><span class="ic k-fly">✈</span><span class="itx">国内线行李按总重量算，3 个大箱容易超重，值机前先分装</span></div>
+  </div>`;
+}
+
+function renderFood(){
+  const C={'名物':'ms','正餐':'zc','快':'kc','甜点':'tp','含餐':'hc'};
+  $('#v-food').innerHTML=FOOD.map(g=>`<div class="grp"><div class="gh">${g.g}</div>${g.sub?`<p class="gsub">${g.sub}</p>`:''}${
+    g.rows.map(r=>`<div class="lrow" data-search="${esc((r.n+r.c+r.d+r.p).replace(/<[^>]+>/g,''))}">
+      <span class="lname"><b>${r.n}</b><span class="src c-${C[r.c]||'hc'}" style="margin-left:6px;margin-right:0">${r.c}</span><span class="note">${r.d}</span><span class="note">⚑ ${r.p}</span></span>
+      <span class="lks"><a class="lk" href="https://www.google.com/search?q=${encodeURIComponent(r.q)}" target="_blank" rel="noopener"><span class="src s-q">搜</span>查</a></span>
+    </div>`).join('')}</div>`).join('')
+    +`<p class="hint">⚑ 后面是实务：营业时间、定休、排队、座位、现金。<b>店家的营业时间和定休随时在改</b>，出发前点「搜」再核一次；标注的定休是我这次查到的，已经按你们的日期对过一遍。带着三位老人，<b>订位时多问一句有没有桌椅席</b>——京都和奈良很多店只有榻榻米座敷。</p>`;
+}
+
+function renderLink(){
+  const S={off:'官网',gov:'官方',q:'搜'};
+  const url=k=>k[0]==='q'?'https://www.google.com/search?q='+encodeURIComponent(k[2]):k[2];
+  $('#v-link').innerHTML=LINKS.map(g=>`<div class="grp"><div class="gh">${g.g}</div>${
+    g.rows.map(r=>`<div class="lrow" data-search="${esc((r.n+r.d+r.l.map(k=>k[1]).join('')).replace(/<[^>]+>/g,''))}">
+      <span class="lname"><b>${r.n}</b>${r.d?`<span class="note">${r.d}</span>`:''}</span>
+      <span class="lks">${r.l.map(k=>`<a class="lk${k[0]==='off'?' off':''}" href="${url(k)}" target="_blank" rel="noopener"><span class="src s-${k[0]}">${S[k[0]]}</span>${k[1]}</a>`).join('')}</span>
+    </div>`).join('')}</div>`).join('')
+    +`<p class="hint"><span class="src s-off">官网</span>景点或运营方自己的站　<span class="src s-gov">官方</span>市政府、县、观光局等官方观光站　<span class="src s-q">搜</span>官网地址没核实到，点开是现查的搜索结果，不会是死链。开放时间、特别拝観、停航都以点开的页面为准。</p>`;
+}
+
+/* ---------- 交互 ---------- */
+function setView(v){
+  ['plan','train','food','todo','stay','ref','link'].forEach(k=>$('#v-'+k).hidden=(k!==v));
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
+  $('#fold').hidden=(v!=='plan');$('#jump').hidden=(v!=='plan');
+  window.scrollTo({top:0});
+}
+$('#nav').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)setView(t.dataset.v)});
+
+$('#q').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('[data-search]').forEach(el=>{
+    const hit=!q||el.dataset.search.toLowerCase().includes(q);
+    el.hidden=!hit;
+    if(hit&&q&&el.classList.contains('day'))el.open=true;
+  });
+  const vis=[...document.querySelectorAll('#v-plan .day')].some(d=>!d.hidden);
+  let e0=$('#nores');
+  if(!vis&&q){if(!e0){e0=document.createElement('p');e0.id='nores';e0.className='empty';e0.textContent='这一页没有匹配的内容，换个关键词或切到别的标签试试。';$('#v-plan').appendChild(e0)}e0.hidden=false}
+  else if(e0)e0.hidden=true;
+});
+
+$('#fold').addEventListener('click',()=>{
+  const any=[...document.querySelectorAll('#v-plan .day')].some(d=>d.open);
+  document.querySelectorAll('#v-plan .day').forEach(d=>d.open=!any);
+  $('#fold').textContent=any?'展开':'收起';
+});
+
+$('#jump').addEventListener('click',()=>{
+  const ti=todayIndex();const el=$('#d'+(ti||1));
+  if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}
+});
+
+(function countdown(){
+  const start=new Date(2026,10,30),now=new Date();now.setHours(0,0,0,0);
+  const d=Math.round((start-now)/864e5);
+  $('#cd').textContent=d>0?`还有 ${d} 天出发`:(d>=-17?`旅行第 ${1-d} 天`:'已结束');
+})();
+
+renderPlan();renderTrains();renderFood();renderTodo();renderStay();renderRef();renderLink();setView('plan');
+</script>
+
+</body></html>

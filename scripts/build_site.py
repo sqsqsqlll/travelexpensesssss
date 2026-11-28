@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 # 账本：只发布网页需要的文件；supabase/、docs/、overview.md 等不发布
 LEDGER_FILES = ["index.html", "旅游AA账本.html"]
-LEDGER_DIRS = ["vendor", "templates"]
+LEDGER_DIRS = ["vendor", "templates", "trips"]  # trips/：公开的行程页，每个行程一个目录
 # 行程规划：发布整个仓库，排除开发用的目录和文件
 PLAN_SKIP_DIRS = {"tests", "scripts", "optional", "functions", "references", "advanced", "schemas", "node_modules"}
 PLAN_SKIP_FILES = {"package.json", "package-lock.json", "local-preview-server.mjs", "CNAME", "_headers", "LICENSE", "SKILL.md"}
