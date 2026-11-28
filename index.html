@@ -207,6 +207,30 @@ main{max-width:780px;margin:0 auto;padding:16px 14px 60px;}
 .trip-row .tr-n{flex:1 1 100px;font-weight:700;font-size:14px;color:var(--ink-deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
 .tf{flex:none;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--green-soft);color:var(--green);white-space:nowrap;margin-left:4px;}
 .tf.no{background:var(--coral-soft);color:var(--coral-deep);}
+.hd-btns{display:flex;gap:8px;align-items:center;}
+.gear.on{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45);}
+.tv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:4px 2px 14px;}
+.tv-head>div{flex:1;min-width:0;}
+.tv-head>.btn{flex:none;}
+.tv-sub{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.6;white-space:normal;}
+.tv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+.tp-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 15px;display:flex;flex-direction:column;gap:10px;min-width:0;}
+.tp-card.cur{border-color:var(--ink);}
+.tp-top{display:flex;align-items:flex-start;gap:8px;}
+.tp-name{font-size:16px;font-weight:700;color:var(--ink-deep);line-height:1.4;flex:1;min-width:0;overflow-wrap:anywhere;}
+.tp-when{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;flex:none;background:var(--paper-deep);color:var(--ink-soft);}
+.tp-when.soon{background:var(--coral-soft);color:var(--coral-deep);}
+.tp-when.now{background:var(--green-soft);color:var(--green);}
+.tp-meta{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;}
+.tp-meta .tf{margin-left:0;}
+.tp-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-variant-numeric:tabular-nums;}
+.tp-nums div{background:var(--paper);border-radius:8px;padding:7px 9px;min-width:0;}
+.tp-nums b{display:block;font-size:14px;color:var(--ink-deep);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tp-nums span{font-size:11px;color:var(--muted);}
+.tp-page{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tp-ops{display:flex;flex-wrap:wrap;gap:6px;}
+.tp-ops .btn{flex:1 1 auto;}
+.tp-ops a.btn{text-decoration:none;text-align:center;}
 .trip-row .tr-d{font-size:11.5px;color:var(--muted);flex:none;font-variant-numeric:tabular-nums;}
 .trip-row .tr-cur{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);flex:none;}
 .summary-card{
@@ -777,7 +801,7 @@ main{padding-bottom:96px;}
       <h1>✈️ 旅游AA账本</h1>
       <span class="en">Trip Split Ledger</span>
     </div>
-    <button class="gear" id="gearBtn" title="设置">⚙</button>
+    <div class="hd-btns"><button class="gear tv-btn" id="tripsBtn" title="全部行程">🧳</button><button class="gear" id="gearBtn" title="设置">⚙</button></div>
   </header>
   <nav class="tabs">
     <button class="tab on" data-tab="list"><i>📒</i><span>账目</span></button>
@@ -925,6 +949,15 @@ main{padding-bottom:96px;}
   </section>
 
   <!-- ============ 页签：预算 ============ -->
+  <section class="view" id="view-trips">
+    <div class="tv-head">
+      <div><div class="section-title" style="margin:0">🧳 全部行程</div>
+      <div class="tv-sub">每个行程一张卡片，点「打开行程页」进入它自己的页面；「复制链接」得到这个行程的专属地址，发给同行的人直接打开。</div></div>
+      <button class="btn btn-sm btn-primary" id="tripsNew">＋ 新行程</button>
+    </div>
+    <div class="tv-grid" id="tripsGrid"></div>
+  </section>
+
   <section class="view" id="view-plan">
     <div id="planTrip" class="form-trip">📁 行程：<b>—</b></div>
     <div class="summary-card" id="planSummary"></div>
@@ -1103,6 +1136,7 @@ main{padding-bottom:96px;}
       <div><label>行程名称</label><input id="tpName" maxlength="24" placeholder="如：东京 5 日游"></div>
       <div><label>开始日期（可选）</label><input type="date" id="tpStart"></div>
       <div><label>结束日期（可选）</label><input type="date" id="tpEnd"></div>
+      <div><label>行程页链接（可选）</label><input id="tpPage" type="url" inputmode="url" maxlength="300" placeholder="https://… 这个行程的攻略 / 行程页"></div>
       <div><label>机票</label><select id="tpFlight"><option value="">未注明</option><option value="yes">账目含机票</option><option value="no">账目不含机票</option></select></div>
     </div>
     <div class="modal-actions">
@@ -1814,6 +1848,15 @@ function setTripFlight(p, v){
   var seg= v==="yes"? "含机票" : v==="no"? "不含机票" : "";
   p.note = seg ? (rest? rest+"；"+seg : seg) : rest;
 }
+/* 行程页链接：同样记在行程备注里的一段「行程页：https://…」 */
+var PAGE_RE=/(^|[；;])\s*行程页[：:]\s*(https?:\/\/[^\s；;]+)\s*(?=$|[；;])/;
+function tripPage(p){ var m=p && PAGE_RE.exec(p.note||""); return m? m[2] : ""; }
+function setTripPage(p, url){
+  var rest=String(p.note||"").replace(PAGE_RE,"$1").replace(/^[；;]+|[；;]+$/g,"").replace(/[；;]{2,}/g,"；");
+  url=String(url||"").trim();
+  p.note = url ? (rest? rest+"；行程页："+url : "行程页："+url) : rest;
+}
+function tripLink(p){ return location.origin+location.pathname+"#trip/"+encodeURIComponent(p.id); }
 function flightBadge(p){ var t=flightText(p); return t? '<span class="tf'+(tripFlight(p)==="no"?" no":"")+'">✈ '+t+'</span>' : ""; }
 function scopedTxns(){ /* 受行程筛选影响的账目集合 */
   if(state.curTrip==="__all__") return state.txns;
@@ -2179,11 +2222,89 @@ function switchTab(name){
   if(name==="plan") renderPlan();
   if(name==="stats") renderStats();
   if(name==="places") renderPlaces();
-  $("tripBar").style.display = name==="places" ? "none" : ""; /* 地点库跨行程，不受行程条影响 */
+  if(name==="trips") renderTripsPage();
+  $("tripBar").style.display = (name==="places"||name==="trips") ? "none" : ""; /* 地点库、行程总览跨行程，不受行程条影响 */
+  $("tripsBtn").classList.toggle("on", name==="trips");
+  try{ var want= name==="trips"? "#trips" : ""; if(location.hash!==want && (name==="trips" || location.hash==="#trips")) history.replaceState(null,"",location.pathname+location.search+want); }catch(e){}
   if(name==="add") renderFormDynamic();
 }
 document.querySelectorAll(".tab").forEach(function(b){ b.onclick=function(){ switchTab(b.getAttribute("data-tab")); }; });
 $("fabAdd").onclick=function(){ switchTab("add"); window.scrollTo(0,0); };
+
+/* ---------- 行程子页面：所有行程一页总览，每个行程有自己的地址 #trip/<id> ---------- */
+function tripWhen(p){
+  if(!p.startDate) return { c:"", t:"日期未定" };
+  var today=todayStr();
+  if(p.endDate && today>p.endDate) return { c:"", t:"已结束" };
+  if(today>=p.startDate) return { c:"now", t:"进行中 · 第 "+(Math.round((new Date(today)-new Date(p.startDate))/864e5)+1)+" 天" };
+  var d=Math.round((new Date(p.startDate)-new Date(today))/864e5);
+  return { c: d<=30? "soon" : "", t:"还有 "+d+" 天出发" };
+}
+function renderTripsPage(){
+  if(!$("tripsGrid")) return;
+  var bs=baseSym();
+  var list=state.trips.slice().sort(function(a,b){ return String(b.startDate||"9999").localeCompare(String(a.startDate||"9999")); });
+  $("tripsGrid").innerHTML = list.length ? list.map(function(p){
+    var tx=state.txns.filter(function(t){ return (t.trip||"")===p.id; }), spend=0;
+    spendOnly(tx).forEach(function(t){ spend+=txnBase(t); });
+    var bud=budgetCompare(p.id), w=tripWhen(p), page=tripPage(p);
+    var days=(p.startDate&&p.endDate)? Math.round((new Date(p.endDate)-new Date(p.startDate))/864e5)+1 : 0;
+    return '<div class="tp-card'+(state.curTrip===p.id?" cur":"")+'">'+
+      '<div class="tp-top"><div class="tp-name">'+esc(p.name)+'</div><span class="tp-when '+w.c+'">'+esc(w.t)+'</span></div>'+
+      '<div class="tp-meta"><span>📅 '+(p.startDate? esc(p.startDate)+" ~ "+esc(p.endDate||"…") : "日期未设置")+(days? " · "+days+" 天" : "")+'</span>'+flightBadge(p)+'</div>'+
+      '<div class="tp-nums"><div><b>'+bs+fmt(spend,0)+'</b><span>已花 · '+spendOnly(tx).length+' 笔</span></div>'+
+        '<div><b>'+(bud.total? bs+fmt(bud.total,0) : "—")+'</b><span>预算</span></div>'+
+        '<div><b>'+tripPeopleCount(p.id)+' 人</b><span>同行</span></div></div>'+
+      (page? '<div class="tp-page">🗺 '+esc(page.replace(/^https?:\/\//,""))+'</div>' : '<div class="tp-page">还没设置行程页链接，点「编辑」填上</div>')+
+      '<div class="tp-ops">'+
+        (page? '<a class="btn btn-sm btn-primary" href="'+esc(page)+'" target="_blank" rel="noopener">🗺 打开行程页 ↗</a>' : '')+
+        '<button class="btn btn-sm btn-ghost" data-tpgo="'+esc(p.id)+'">📒 看账目</button>'+
+        '<button class="btn btn-sm btn-ghost" data-tpcopy="'+esc(p.id)+'">🔗 复制链接</button>'+
+        '<button class="btn btn-sm btn-ghost" data-tped="'+esc(p.id)+'">编辑</button>'+
+      '</div></div>';
+  }).join("") : '<div class="empty" style="grid-column:1/-1"><span class="emo">🧳</span>还没有行程，点右上「＋ 新行程」创建</div>';
+  Array.prototype.forEach.call($("tripsGrid").querySelectorAll("[data-tpgo]"),function(b){
+    b.onclick=function(){ selectTrip(b.getAttribute("data-tpgo")); switchTab("list"); window.scrollTo(0,0); };
+  });
+  Array.prototype.forEach.call($("tripsGrid").querySelectorAll("[data-tpcopy]"),function(b){
+    b.onclick=function(){
+      var p=tripById(b.getAttribute("data-tpcopy")); if(!p) return; var link=tripLink(p);
+      var done=function(){ toast(tripPage(p)? "已复制「"+p.name+"」的链接，打开会直接进入行程页 🔗" : "已复制链接；还没设置行程页，打开会进入这个行程的账目 🔗"); };
+      if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done, function(){ prompt("复制这个链接：", link); });
+      else prompt("复制这个链接：", link);
+    };
+  });
+  Array.prototype.forEach.call($("tripsGrid").querySelectorAll("[data-tped]"),function(b){
+    b.onclick=function(){ openTripModal(); var e=$("tripList").querySelector('[data-tpe="'+b.getAttribute("data-tped")+'"]'); if(e) e.click(); };
+  });
+}
+$("tripsBtn").onclick=function(){ switchTab("trips"); window.scrollTo(0,0); };
+$("tripsNew").onclick=function(){ openTripModal(); };
+/* 地址路由：#trips 打开行程总览；#trip/<id> 有行程页就直接跳过去，没有就打开这个行程的账目。
+ * 新设备上行程要等云端同步回来，所以找不到时先等一会儿（最多 10 秒） */
+var tripRoute={ id:"", until:0 };
+function routeHash(){
+  var h=location.hash||"";
+  if(h==="#trips"){ switchTab("trips"); return; }
+  var m=/^#trip\/(.+)$/.exec(h); if(!m) return;
+  tripRoute={ id:decodeURIComponent(m[1]), until:Date.now()+10000 };
+  tryTripRoute();
+}
+function tryTripRoute(){
+  if(!tripRoute.id) return;
+  var p=tripById(tripRoute.id);
+  if(!p){
+    if(Date.now()>tripRoute.until){ tripRoute.id=""; switchTab("trips"); toast("没找到这个行程，可能已被删除"); }
+    else setTimeout(tryTripRoute, 500);
+    return;
+  }
+  tripRoute.id="";
+  var page=tripPage(p);
+  if(page){ location.replace(page); return; }
+  try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+  selectTrip(p.id); switchTab("list"); toast("「"+p.name+"」还没设置行程页，先打开它的账目");
+}
+window.addEventListener("hashchange", routeHash);
 
 /* ---------- 行程条 / 行程管理 ---------- */
 var edTripId=null; /* 行程管理弹窗中正在编辑的行程 id */
@@ -2235,7 +2356,7 @@ function renderFormTrip(){
   el.innerHTML="📁 记入行程：<b>"+esc(p?p.name:"—")+"</b>"+(isVirtualScope()?' <span style="color:var(--coral-deep)">（当前是「'+(state.curTrip==="__all__"?"全部":"未分配")+'」视图，将记入最新行程）</span>':"");
 }
 function openTripModal(){
-  edTripId=null; $("tpName").value=""; $("tpStart").value=""; $("tpEnd").value=""; $("tpFlight").value="";
+  edTripId=null; $("tpName").value=""; $("tpStart").value=""; $("tpEnd").value=""; $("tpFlight").value=""; $("tpPage").value="";
   $("tpSave").textContent="＋ 创建行程";
   renderTripList();
   $("tripMask").classList.add("on");
@@ -2248,14 +2369,15 @@ function renderTripList(){
       flightBadge(p)+'<span class="tr-d"><b style="color:var(--ink);font-weight:600">'+n+' 笔</b> · '+d+"</span>"+
       (state.curTrip===p.id?'<span class="tr-cur">当前</span>':"")+
       '<button class="btn btn-sm btn-ghost" data-tpc="'+esc(p.id)+'">认领账目</button>'+
-      '<button class="btn btn-sm btn-ghost" data-tpx="'+esc(p.id)+'">🗺 行程页</button>'+
+      (tripPage(p)? '<a class="btn btn-sm btn-ghost" href="'+esc(tripPage(p))+'" target="_blank" rel="noopener">🗺 行程页 ↗</a>' : '')+
+      '<button class="btn btn-sm btn-ghost" data-tpx="'+esc(p.id)+'" title="导出给行程规划工具用的 trip-data.json">⬇ 数据</button>'+
       '<button class="btn btn-sm btn-ghost" data-tpe="'+esc(p.id)+'">编辑</button>'+
       '<button class="btn btn-sm btn-ghost" data-tpd="'+esc(p.id)+'" style="color:var(--coral-deep)">删除</button></div>';
   }).join("") : '<div style="font-size:13px;color:var(--muted);padding:6px 2px">还没有行程，先在上方创建一个</div>';
   Array.prototype.forEach.call($("tripList").querySelectorAll("[data-tpe]"),function(b){
     b.onclick=function(){
       var p=tripById(b.getAttribute("data-tpe")); if(!p) return;
-      edTripId=p.id; $("tpName").value=p.name||""; $("tpStart").value=p.startDate||""; $("tpEnd").value=p.endDate||""; $("tpFlight").value=tripFlight(p);
+      edTripId=p.id; $("tpName").value=p.name||""; $("tpStart").value=p.startDate||""; $("tpEnd").value=p.endDate||""; $("tpFlight").value=tripFlight(p); $("tpPage").value=tripPage(p);
       $("tpSave").textContent="💾 保存修改";
       toast("编辑中，改完点「保存修改」");
     };
@@ -2287,20 +2409,22 @@ $("tpSave").onclick=function(){
   if(!name){ toast("请输入行程名称"); return; }
   var sv=$("tpStart").value||"", ev=$("tpEnd").value||"";
   if(sv && ev && ev<sv){ toast("结束日期不能早于开始日期"); return; }
+  var pg=$("tpPage").value.trim();
+  if(pg && !/^https?:\/\/[^\s；;]+$/.test(pg)){ toast("行程页链接要以 https:// 开头，不能有空格"); return; }
   if(edTripId){
     var p=tripById(edTripId); if(!p) return;
-    p.name=name; p.startDate=sv; p.endDate=ev; setTripFlight(p,$("tpFlight").value); p.ts=Date.now();
+    p.name=name; p.startDate=sv; p.endDate=ev; setTripFlight(p,$("tpFlight").value); setTripPage(p,pg); p.ts=Date.now();
     DB.upsert("x",p);
     edTripId=null;
-    $("tpName").value=""; $("tpStart").value=""; $("tpEnd").value=""; $("tpFlight").value=""; $("tpSave").textContent="＋ 创建行程";
-    loadAll(); renderTripBar(); renderList(); renderMembers(); renderPlan(); renderStats();
+    $("tpName").value=""; $("tpStart").value=""; $("tpEnd").value=""; $("tpFlight").value=""; $("tpPage").value=""; $("tpSave").textContent="＋ 创建行程";
+    loadAll(); renderTripBar(); renderList(); renderMembers(); renderPlan(); renderStats(); renderTripsPage();
     toast("行程已更新 ✅");
   }else{
     var rec={ id:uid(), name:name, startDate:sv, endDate:ev, note:"", ts:Date.now() };
-    setTripFlight(rec,$("tpFlight").value);
+    setTripFlight(rec,$("tpFlight").value); setTripPage(rec,pg);
     DB.upsert("x",rec);
     state.curTrip=rec.id; saveTripSel();
-    $("tpName").value=""; $("tpStart").value=""; $("tpEnd").value=""; $("tpFlight").value="";
+    $("tpName").value=""; $("tpStart").value=""; $("tpEnd").value=""; $("tpFlight").value=""; $("tpPage").value="";
     loadAll(); renderTripBar(); renderList(); renderMembers();
     toast("行程已创建 🧳");
   }
@@ -4838,7 +4962,7 @@ function syncFromDB(fromRemote){
 function renderAll(preserve){
   if(!preserve){ /* 保持金额等输入，仅刷新胶囊/下拉 */ }
   renderFormDynamic(); updateRateUI(); if(customModeOn()) renderCustom();
-  renderList(); renderMembers(); renderTripBar(); renderPlan(); renderStats(); renderPlaces();
+  renderList(); renderMembers(); renderTripBar(); renderPlan(); renderStats(); renderPlaces(); renderTripsPage();
 }
 
 /* ---------- 启动 ---------- */
@@ -4847,6 +4971,7 @@ loadAll();
 clearForm();
 renderAll();
 renderTripBar();
+routeHash();
 /* 第一次打开：等云端第一次同步完（最多 6 秒）再决定要不要弹初始化向导，避免新设备上重复建成员 */
 var wizChecked=false;
 function maybeFirstWizard(){
