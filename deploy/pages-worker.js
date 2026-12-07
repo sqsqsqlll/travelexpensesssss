@@ -1,7 +1,8 @@
 /**
  * Cloudflare Pages（advanced mode）入口：构建时复制为 dist/_worker.js。
  * - /.cloud/*：同域转发到 WorkBuddy 云端（账目、成员、设置、行程）
- * - /api/budget：预算项、预算设定、地点库的云端同步，存在 Cloudflare D1（绑定名 BUDGET_DB，表结构见 deploy/budget-schema.sql）
+ * - /api/budget：预算项、预算设定、地点库的云端同步
+ * - /api/fx?base=CNY：实时汇率（转发 open.er-api.com，免密钥；边缘缓存 6 小时），给「显示币种」用，存在 Cloudflare D1（绑定名 BUDGET_DB，表结构见 deploy/budget-schema.sql）
  * - 其余路径：返回静态文件（账本在 /，行程规划在 /plan/）
  */
 const UPSTREAM = "https://travel-aa-ledger-72643.app.workbuddy.host";
@@ -87,6 +88,26 @@ async function handleBudget(request, env) {
   return json({ ok: true, count: batch.length });
 }
 
+/* ---------- 实时汇率 ---------- */
+const FX_TTL = 6 * 3600;
+async function handleFx(request, url) {
+  const base = String(url.searchParams.get("base") || "CNY").toUpperCase();
+  if (!/^[A-Z]{3}$/.test(base)) return json({ error: "invalid base" }, 400);
+  const cache = caches.default;
+  const key = new Request(new URL("/api/fx?base=" + base, url.origin).href);
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  const up = await fetch("https://open.er-api.com/v6/latest/" + base, { headers: { Accept: "application/json" } });
+  if (!up.ok) return json({ error: "upstream " + up.status }, 502);
+  const d = await up.json();
+  if (d.result !== "success" || !d.rates) return json({ error: "upstream error" }, 502);
+  const res = new Response(JSON.stringify({ base, rates: d.rates, updated: d.time_last_update_unix * 1000, source: "ExchangeRate-API (open.er-api.com)" }), {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=" + FX_TTL },
+  });
+  await cache.put(key, res.clone());
+  return res;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -94,6 +115,10 @@ export default {
     if (url.pathname === "/api/budget") {
       try { return await handleBudget(request, env); }
       catch (error) { return json({ error: String(error?.message || error) }, 500); }
+    }
+    if (url.pathname === "/api/fx") {
+      try { return await handleFx(request, url); }
+      catch (error) { return json({ error: String(error?.message || error) }, 502); }
     }
     if (url.pathname === "/plan") return Response.redirect(new URL("/plan/", url).href, 301);
     return env.ASSETS.fetch(request);
