@@ -208,6 +208,12 @@ main{max-width:780px;margin:0 auto;padding:16px 14px 60px;}
 .tf{flex:none;font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--green-soft);color:var(--green);white-space:nowrap;margin-left:4px;}
 .tf.no{background:var(--coral-soft);color:var(--coral-deep);}
 .hd-btns{display:flex;gap:8px;align-items:center;}
+.cur-btn{height:34px;padding:0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;font-variant-numeric:tabular-nums;}
+.cur-btn:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);}
+.cur-btn.on{background:var(--coral);border-color:var(--coral);}
+.vc-sel{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:15px;background:#fff;color:var(--text);}
+.vc-info{font-size:13px;color:var(--ink-soft);background:var(--paper);border-radius:10px;padding:10px 12px;margin-bottom:14px;line-height:1.7;font-variant-numeric:tabular-nums;}
+.vc-info small{color:var(--muted);}
 .gear.on{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45);}
 .tv-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:4px 2px 14px;}
 .tv-head>div{flex:1;min-width:0;}
@@ -801,7 +807,7 @@ main{padding-bottom:96px;}
       <h1>✈️ 旅游AA账本</h1>
       <span class="en">Trip Split Ledger</span>
     </div>
-    <div class="hd-btns"><button class="gear tv-btn" id="tripsBtn" title="全部行程">🧳</button><button class="gear" id="gearBtn" title="设置">⚙</button></div>
+    <div class="hd-btns"><button class="cur-btn" id="curBtn" title="显示币种">¥ CNY</button><button class="gear tv-btn" id="tripsBtn" title="全部行程">🧳</button><button class="gear" id="gearBtn" title="设置">⚙</button></div>
   </header>
   <nav class="tabs">
     <button class="tab on" data-tab="list"><i>📒</i><span>账目</span></button>
@@ -1091,6 +1097,18 @@ main{padding-bottom:96px;}
 </div>
 
 <!-- ============ 改名 / 备注 ============ -->
+<div class="mask" id="vcMask">
+  <div class="modal">
+    <h3><span>💱 显示币种</span><button class="m-close" id="vcClose">✕</button></h3>
+    <div class="m-desc">选你自己想看的币种，所有金额都会换算后显示。<b>只影响你这台设备的显示</b>，不会改动账本：账本的核心货币仍是 <b id="vcBase">CNY</b>，记账、结算都按它计算，其他人看到的也不受影响。</div>
+    <div class="m-fields"><div><label>显示币种</label><select id="vcSel" class="vc-sel"></select></div></div>
+    <div class="vc-info" id="vcInfo"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="vcReset">恢复核心货币</button>
+      <button class="btn btn-primary" id="vcDone">完成</button>
+    </div>
+  </div>
+</div>
 <div class="mask" id="trMask">
   <div class="modal">
     <h3><span id="trTitle">🔁 记一笔转账</span><button class="m-close" id="trClose">✕</button></h3>
@@ -1876,6 +1894,62 @@ function baseLabel(){ return (state.settings && state.settings.baseCurrency) || 
 function baseCode(){ return curCode(baseLabel()); }
 function baseSym(){ return curSym(baseCode()); }
 
+/* ---------- 显示币种：每位查看者自己选，只存在本机浏览器，不改账本 ----------
+ * 账本的核心货币（基准币）由创建者在设置里定，记账、存储、结算都用它；这里只把显示出来的基准币金额换算成查看者想看的币种。
+ * 汇率（1 显示币 = ? 基准币）依次取：账本里这种货币最近一笔实际用的汇率 → 本机记过的汇率 → 实时汇率（/api/fx） */
+var VIEW={ code:"", fx:null, memo:null };
+try{ VIEW.code=LS.getItem("aalviewcur")||""; VIEW.fx=JSON.parse(LS.getItem("aalfx")||"null"); }catch(e){}
+function viewRateInfo(code){
+  var bc=baseCode(); if(!code || code===bc) return { rate:1, src:"" };
+  var m=VIEW.memo; if(m && m.code===code && m.bc===bc && Date.now()-m.at<800) return m;
+  var best=null;
+  (state.txns||[]).concat(state.budget||[]).forEach(function(r){
+    if(curCode(r.currency)!==code || !(+r.rate>0)) return;
+    var ts=+r.ts||0; if(!best || ts>best.ts) best={ ts:ts, rate:+r.rate };
+  });
+  var out;
+  if(best) out={ rate:best.rate, src:"账本里最近一笔"+code+"的汇率" };
+  else if(isFinite(lastRate(code)) && lastRate(code)>0) out={ rate:lastRate(code), src:"本机记过的汇率" };
+  else if(VIEW.fx && VIEW.fx.base===bc && +VIEW.fx.rates[code]>0) out={ rate:1/VIEW.fx.rates[code], src:"实时汇率（"+new Date(VIEW.fx.updated).toLocaleDateString("zh-CN")+"）" };
+  else out={ rate:0, src:"" };
+  out.code=code; out.bc=bc; out.at=Date.now(); VIEW.memo=out;
+  return out;
+}
+function viewCode(){ var c=VIEW.code, bc=baseCode(); return (c && c!==bc && viewRateInfo(c).rate>0)? c : bc; }
+function toView(v){ var c=viewCode(); return c===baseCode()? v : v/viewRateInfo(c).rate; }
+function vm(v,dp){ return curSym(viewCode())+fmt(toView(v),dp); } /* 显示用：基准币金额 → 显示币种 */
+function loadFx(force){
+  var bc=baseCode(), f=VIEW.fx;
+  if(!force && f && f.base===bc && Date.now()-(f.fetchedAt||0)<6*3600e3) return Promise.resolve(f);
+  if(!/^https?:/.test(location.protocol) || !window.fetch) return Promise.resolve(null);
+  return fetch("/api/fx?base="+encodeURIComponent(bc)).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(d){ if(!d || !d.rates) throw new Error("bad"); d.fetchedAt=Date.now(); VIEW.fx=d; VIEW.memo=null; try{ LS.setItem("aalfx",JSON.stringify(d)); }catch(e){} return d; })
+    .catch(function(){ return null; });
+}
+function renderViewCur(){
+  var c=viewCode(), b=$("curBtn"); if(!b) return;
+  b.textContent=curSym(c).trim()+" "+c;
+  b.classList.toggle("on", c!==baseCode());
+  b.title= c===baseCode()? "显示币种：账本核心货币 "+c+"（点这里换成你想看的币种）" : "显示币种："+c+"（账本核心货币是 "+baseCode()+"）";
+}
+function renderViewCurModal(){
+  var bc=baseCode(), want=VIEW.code||bc;
+  $("vcBase").textContent=curLabel(bc);
+  $("vcSel").innerHTML=CURRENCIES.map(function(x){ return '<option value="'+x[0]+'">'+esc(x[0]+" "+x[1])+(x[0]===bc?"（账本核心货币）":"")+'</option>'; }).join("");
+  $("vcSel").value=want;
+  var info=viewRateInfo(want), el=$("vcInfo");
+  if(want===bc) el.innerHTML="金额按账本核心货币 <b>"+esc(bc)+"</b> 显示。";
+  else if(info.rate>0) el.innerHTML="1 "+esc(want)+" = "+fmt(info.rate,6).replace(/0+$/,"").replace(/\.$/,"")+" "+esc(bc)+"　·　1 "+esc(bc)+" ≈ "+fmt(1/info.rate,4)+" "+esc(want)+"<br><small>汇率来源："+esc(info.src)+(/实时/.test(info.src)? "（Rates By <a href=\"https://www.exchangerate-api.com\" target=\"_blank\" rel=\"noopener\">Exchange Rate API</a>）" : "")+"</small>";
+  else el.innerHTML='<span style="color:var(--coral-deep)">正在获取 '+esc(want)+' 的汇率…（获取不到时仍按 '+esc(bc)+' 显示）</span>';
+}
+function setViewCur(code){
+  VIEW.code= code===baseCode()? "" : code; VIEW.memo=null;
+  try{ if(VIEW.code) LS.setItem("aalviewcur",VIEW.code); else LS.removeItem("aalviewcur"); }catch(e){}
+  var go=function(){ renderViewCurModal(); renderViewCur(); renderAll(true); renderTripsPage(); };
+  go();
+  if(VIEW.code && !(viewRateInfo(VIEW.code).rate>0)) loadFx(true).then(function(){ VIEW.memo=null; go(); });
+}
+
 /* ---------- 计算核心 ---------- */
 function txnBase(t){ return (+t.amount||0) * (+t.rate||0); }
 /* 成员转账（例如出发前按预算先交一笔定额给管账的人）：沿用账目表，分摊方式记为「转账」，付款人 = 转出的人，参与人 = 收款的人。
@@ -2056,7 +2130,7 @@ function updateConv(){
   var c=curCode($("fCur").value); if(c===baseCode()) return;
   var amt=parseFloat($("fAmount").value), rate=parseFloat($("fRate").value);
   $("convPreview").textContent = (isFinite(amt)&&isFinite(rate)&&rate>0)
-    ? "≈ "+baseSym()+fmt(amt*rate) : "";
+    ? "≈ "+vm(amt*rate) : "";
 }
 function customModeOn(){ return selMode==="按比例"||selMode==="按金额"; }
 function ratioStats(){ /* 比例模式：非负校验 + 合计 + 是否存在有效比例 */
@@ -2128,10 +2202,10 @@ function refreshCustomLive(){ /* 输入时轻量刷新：每人折算金额 + �
       var rs=ratioStats();
       if(amtOk && rs.valid && rs.sum>0 && isFinite(v) && v>=0){
         var a=amt*v/rs.sum;
-        txt=curSym(c)+fmt(a)+(isBase?"":"  ≈ "+baseSym()+fmt(a*rate));
+        txt=curSym(c)+fmt(a)+(isBase?"":"  ≈ "+vm(a*rate));
       }
     }else if(!isBase && isFinite(v) && v>=0){
-      txt="≈ "+baseSym()+fmt(v*rate);
+      txt="≈ "+vm(v*rate);
     }
     if(conv) conv.textContent=txt;
   }
@@ -2252,8 +2326,8 @@ function renderTripsPage(){
     return '<div class="tp-card'+(state.curTrip===p.id?" cur":"")+'">'+
       '<div class="tp-top"><div class="tp-name">'+esc(p.name)+'</div><span class="tp-when '+w.c+'">'+esc(w.t)+'</span></div>'+
       '<div class="tp-meta"><span>📅 '+(p.startDate? esc(p.startDate)+" ~ "+esc(p.endDate||"…") : "日期未设置")+(days? " · "+days+" 天" : "")+'</span>'+flightBadge(p)+'</div>'+
-      '<div class="tp-nums"><div><b>'+bs+fmt(spend,0)+'</b><span>已花 · '+spendOnly(tx).length+' 笔</span></div>'+
-        '<div><b>'+(bud.total? bs+fmt(bud.total,0) : "—")+'</b><span>预算</span></div>'+
+      '<div class="tp-nums"><div><b>'+vm(spend,0)+'</b><span>已花 · '+spendOnly(tx).length+' 笔</span></div>'+
+        '<div><b>'+(bud.total? vm(bud.total,0) : "—")+'</b><span>预算</span></div>'+
         '<div><b>'+tripPeopleCount(p.id)+' 人</b><span>同行</span></div></div>'+
       (page? '<div class="tp-page">🗺 '+esc(page.replace(/^https?:\/\//,""))+'</div>' : '<div class="tp-page">还没设置行程页链接，点「编辑」填上</div>')+
       '<div class="tp-ops">'+
@@ -2278,6 +2352,11 @@ function renderTripsPage(){
     b.onclick=function(){ openTripModal(); var e=$("tripList").querySelector('[data-tpe="'+b.getAttribute("data-tped")+'"]'); if(e) e.click(); };
   });
 }
+$("curBtn").onclick=function(){ renderViewCurModal(); $("vcMask").classList.add("on"); if(!VIEW.fx || VIEW.fx.base!==baseCode()) loadFx().then(function(){ VIEW.memo=null; renderViewCurModal(); }); };
+$("vcSel").onchange=function(){ setViewCur($("vcSel").value); };
+$("vcReset").onclick=function(){ setViewCur(baseCode()); };
+$("vcDone").onclick=$("vcClose").onclick=function(){ $("vcMask").classList.remove("on"); };
+$("vcMask").addEventListener("click",function(e){ if(e.target===this) $("vcMask").classList.remove("on"); });
 $("tripsBtn").onclick=function(){ switchTab("trips"); window.scrollTo(0,0); };
 $("tripsNew").onclick=function(){ openTripModal(); };
 /* 地址路由：#trips 打开行程总览；#trip/<id> 有行程页就直接跳过去，没有就打开这个行程的账目；#ledger/<id> 总是打开账目（给行程页上的「账本」按钮用）。
@@ -2570,7 +2649,7 @@ function renderList(){
   var bc=baseCode(), bs=baseSym();
   var scopeLbl=scopeLabel();
   $("listSummary").innerHTML=
-    '<div><div class="big">'+bs+fmt(total)+'</div><div class="sub">'+esc(bc)+' · '+esc(scopeLbl)+' · 共 '+(list.length-trN)+' 笔'+(trN?'（另有成员转账 '+trN+' 笔，不计入花费）':'')+' · 已确认 '+bs+fmt(confirmed)+'</div></div>'+
+    '<div><div class="big">'+vm(total)+'</div><div class="sub">'+esc(viewCode())+(viewCode()!==bc?'（由 '+esc(bc)+' 换算）':'')+' · '+esc(scopeLbl)+' · 共 '+(list.length-trN)+' 笔'+(trN?'（另有成员转账 '+trN+' 笔，不计入花费）':'')+' · 已确认 '+vm(confirmed)+'</div></div>'+
     '<div style="text-align:right"><div class="big coral" style="font-size:18px;color:#E9C6A9">'+waitN+' 笔</div><div class="sub">待确认</div></div>';
 
   if(!list.length){
@@ -2581,11 +2660,11 @@ function renderList(){
   batchList=list;
   var cardHtml=function(t){
     if(isTransfer(t)) return transferCard(t);
-    var c=curCode(t.currency), isBase=(c===bc), sm=shareMap(t), n=Object.keys(sm).length;
+    var c=curCode(t.currency), isBase=(c===viewCode()), sm=shareMap(t), n=Object.keys(sm).length; /* 原币和显示币种相同就不再显示「折算」 */
     var splitHtml, tMode=normMode(t.splitMode);
     if(tMode==="按金额" && t.customSplit){
       splitHtml="按金额分摊："+Object.keys(sm).map(function(k){
-        return esc(k)+" "+curSym(c)+fmt(sm[k])+(isBase?"":"（≈"+bs+fmt(sm[k]*(+t.rate||0))+"）");
+        return esc(k)+" "+curSym(c)+fmt(sm[k])+(isBase?"":"（≈"+vm(sm[k]*(+t.rate||0))+"）");
       }).join(" · ");
     }else if(tMode==="按比例" && t.customSplit){
       var ratios={};
@@ -2594,17 +2673,17 @@ function renderList(){
         if(j2>0){ var n2=seg.slice(0,j2).trim(), v2=parseFloat(seg.slice(j2+1)); if(n2 && isFinite(v2)) ratios[n2]=v2; }
       });
       splitHtml="按比例分摊："+Object.keys(ratios).map(function(k){
-        return esc(k)+" "+ratios[k]+" 份 → "+curSym(c)+fmt(sm[k]||0)+(isBase?"":"（≈"+bs+fmt((sm[k]||0)*(+t.rate||0))+"）");
+        return esc(k)+" "+ratios[k]+" 份 → "+curSym(c)+fmt(sm[k]||0)+(isBase?"":"（≈"+vm((sm[k]||0)*(+t.rate||0))+"）");
       }).join(" · ");
     }else{
       var each=n? t.amount/n : 0;
-      splitHtml="平均分摊 · 每人 "+curSym(c)+fmt(each)+(isBase?"":"（≈"+bs+fmt(each*(+t.rate||0))+"）");
+      splitHtml="平均分摊 · 每人 "+curSym(c)+fmt(each)+(isBase?"":"（≈"+vm(each*(+t.rate||0))+"）");
     }
     var picked=batchOn && !!batchSel[t.id];
     return '<div class="txn-card'+(batchOn?" pick":"")+(picked?" sel":"")+'" style="--cat:'+(CAT_COLOR[t.category]||CAT_COLOR["其他"])+'" title="'+esc(t.category||"其他")+'"'+(batchOn?' data-pick="'+esc(t.id)+'"':"")+'>'+
       (batchOn?'<span class="t-chk">'+(picked?"✓":"")+"</span>":"")+
       '<div class="t-top"><div style="min-width:0"><div class="t-item">'+esc(t.item)+'</div>'+
-      '<div class="t-sub">'+(isBase? esc(c) : "折算 "+bs+fmt(txnBase(t))+" · 汇率 "+Number(t.rate).toFixed(6))+'</div></div>'+
+      '<div class="t-sub">'+(isBase? esc(c) : "折算 "+vm(txnBase(t))+(c!==bc? " · 汇率 "+Number(t.rate).toFixed(6) : ""))+'</div></div>'+
       '<div class="t-amt-wrap" style="text-align:right"><div class="t-amt"><span class="code">'+esc(c)+'</span>'+fmt(t.amount)+'</div>'+
       '<span class="stamp '+(t.status==="已确认"?"ok":"wait")+'">'+esc(t.status)+"</span></div></div>"+
       '<div class="t-meta">'+
@@ -2627,7 +2706,7 @@ function renderList(){
     lvGroupOrder(keys,groups);
     $("txnList").innerHTML=keys.map(function(k){
       var g=groups[k], closed=!!lvClosed[lv.group+"|"+k];
-      return '<div class="lv-group'+(closed?" closed":"")+'" data-lvg="'+esc(k)+'"><span class="g-n"><span class="g-c">▾</span>'+esc(lvKeyLabel(k))+'</span><span class="g-s">'+g.items.length+' 笔 · '+bs+fmt(g.sum)+'</span></div>'+
+      return '<div class="lv-group'+(closed?" closed":"")+'" data-lvg="'+esc(k)+'"><span class="g-n"><span class="g-c">▾</span>'+esc(lvKeyLabel(k))+'</span><span class="g-s">'+g.items.length+' 笔 · '+vm(g.sum)+'</span></div>'+
         (closed?"":g.items.map(cardHtml).join(""));
     }).join("");
     Array.prototype.forEach.call($("txnList").querySelectorAll("[data-lvg]"),function(h){
@@ -2741,7 +2820,7 @@ function renderMembers(){
   var confirmed=0, waitN=0;
   spendOnly(src).forEach(function(t){ if(t.status==="已确认") confirmed+=txnBase(t); else waitN++; });
   $("mStats").innerHTML=
-    '<div class="sb-item"><div class="sb-num">'+bs+fmt(confirmed)+'</div><div class="sb-label">已确认共同支出（'+esc(bc)+"）</div></div>"+
+    '<div class="sb-item"><div class="sb-num">'+vm(confirmed)+'</div><div class="sb-label">已确认共同支出（'+esc(viewCode())+"）</div></div>"+
     '<div class="sb-item"><div class="sb-num coral">'+waitN+'</div><div class="sb-label">待确认笔数</div></div>'+
     '<div class="sb-item"><div class="sb-num">'+state.members.length+'</div><div class="sb-label">成员人数</div></div>';
   $("mScope").innerHTML="🧳 统计范围：<b>"+esc(scopeLbl)+"</b> · 共 "+src.length+" 笔账目";
@@ -2774,12 +2853,12 @@ function renderMembers(){
     var w=Math.min(50, Math.abs(bal)/maxAbs*50);
     return '<div class="m-card"><div class="m-head"><span class="m-name">'+esc(m.name)+'</span>'+(m.note?'<span class="m-note">'+esc(m.note)+"</span>":"")+"</div>"+
       '<div class="m-nums">'+
-        '<span class="n"><span class="lb">垫付</span><b>'+bs+fmt(st.paid)+'</b></span>'+
-        '<span class="n"><span class="lb">应摊</span><b>'+bs+fmt(st.owed)+'</b></span>'+
-        (st.sent>0.005?'<span class="n"><span class="lb">已转出</span><b>'+bs+fmt(st.sent)+'</b></span>':"")+
-        (st.recv>0.005?'<span class="n"><span class="lb">已收转账</span><b>'+bs+fmt(st.recv)+'</b></span>':"")+
+        '<span class="n"><span class="lb">垫付</span><b>'+vm(st.paid)+'</b></span>'+
+        '<span class="n"><span class="lb">应摊</span><b>'+vm(st.owed)+'</b></span>'+
+        (st.sent>0.005?'<span class="n"><span class="lb">已转出</span><b>'+vm(st.sent)+'</b></span>':"")+
+        (st.recv>0.005?'<span class="n"><span class="lb">已收转账</span><b>'+vm(st.recv)+'</b></span>':"")+
       "</div>"+
-      '<div class="m-bal '+(pos?"pos":neg?"neg":"zero")+'"><span class="num">'+(pos?"+":"")+bs+fmt(bal)+'</span>'+
+      '<div class="m-bal '+(pos?"pos":neg?"neg":"zero")+'"><span class="num">'+(pos?"+":"")+vm(bal)+'</span>'+
       '<span class="tag">'+(pos?"应收 💰":neg?"应付 💸":"两清 ✅")+"</span></div>"+
       '<div class="bal-track">'+(pos?'<div class="bal-fill pos" style="width:'+w+'%"></div>':neg?'<div class="bal-fill neg" style="width:'+w+'%"></div>':"")+"</div></div>";
   }).join("") : '<div class="empty" style="grid-column:1/-1"><span class="emo">👥</span>还没有成员，先在上方添加或点 ⚙ 打开向导</div>';
@@ -2787,7 +2866,7 @@ function renderMembers(){
   /* 怎么结 */
   var plan=settlePlan();
   $("settleList").innerHTML = plan.length
-    ? plan.map(function(p,i){ return '<div class="st-row"><span class="who">'+esc(p.from)+'</span><span class="arrow">➜ 转给 ➜</span><span class="who">'+esc(p.to)+'</span><span class="amt">'+bs+fmt(p.amt)+'</span><button class="btn btn-sm btn-ghost st-done-btn" data-stdone="'+i+'" title="记一笔这样的转账">已转</button></div>'; }).join("")
+    ? plan.map(function(p,i){ return '<div class="st-row"><span class="who">'+esc(p.from)+'</span><span class="arrow">➜ 转给 ➜</span><span class="who">'+esc(p.to)+'</span><span class="amt">'+vm(p.amt)+'</span><button class="btn btn-sm btn-ghost st-done-btn" data-stdone="'+i+'" title="记一笔这样的转账">已转</button></div>'; }).join("")
     : '<div class="st-done">'+(state.members.length?"🎉 目前两清，无需转账":"先添加成员后才能给出结算建议")+"</div>";
   $("settleNote").textContent = plan.length ? ("按债权债务贪心配对，共 "+plan.length+" 笔转账即可全部结清（含待确认账目）。转完点「已转」记下来，余额会自动更新。") : "";
   Array.prototype.forEach.call($("settleList").querySelectorAll("[data-stdone]"),function(b){
@@ -2800,7 +2879,7 @@ function renderMembers(){
 function transferLine(t){ return esc(t.payer||"?")+' <span class="arrow">➜</span> '+esc(txnParts(t)[0]||"?"); }
 function transferAmt(t){
   var c=curCode(t.currency);
-  return '<span class="code">'+esc(c)+'</span>'+fmt(t.amount)+(c===baseCode()? "" : '<small style="display:block;font-size:11px;color:var(--muted)">≈'+baseSym()+fmt(txnBase(t))+'</small>');
+  return '<span class="code">'+esc(c)+'</span>'+fmt(t.amount)+(c===viewCode()? "" : '<small style="display:block;font-size:11px;color:var(--muted)">≈'+vm(txnBase(t))+'</small>');
 }
 function transferCard(t){
   return '<div class="txn-card transfer" style="--cat:'+CAT_COLOR["转账"]+'" title="成员转账">'+
@@ -3258,7 +3337,7 @@ function renderPlan(){
     /* ① 还没有总预算：先引导设定 */
     $("planSummary").innerHTML='<div class="plan-cta"><div class="t">① 先定总预算</div>'+
       '<div class="d">从大到小规划：先定这趟总共打算花多少、能接受多少浮动，再分到交通、住宿、餐饮等类别，最后在每个类别下列具体项目。'+
-      (tot||actual? '<br>目前已列细项 '+bs+fmt(tot)+'，实际已花 '+bs+fmt(actual)+'。' : '')+'</div>'+
+      (tot||actual? '<br>目前已列细项 '+vm(tot)+'，实际已花 '+vm(actual)+'。' : '')+'</div>'+
       '<button id="planSetupBtn">设定总预算</button></div>';
     $("planSetupBtn").onclick=function(){ openBudgetPlan(); };
     $("planCatTitle").textContent="预算 vs 实际";
@@ -3267,7 +3346,7 @@ function renderPlan(){
     var mx0=0; cats0.forEach(function(c){ mx0=Math.max(mx0,itemsBy[c]||0,act[c]||0); });
     $("planCats").innerHTML=cats0.map(function(c){
       var p=itemsBy[c]||0, a=act[c]||0, over=a>p && p>0 || (p===0 && a>0);
-      return '<div class="pc-row"><div class="pc-head"><span class="nm">'+CAT_ICON[c]+" "+esc(c)+'</span><span class="nums'+(a>p?" over":"")+'">'+bs+fmt(a)+" / "+bs+fmt(p)+'</span></div>'+
+      return '<div class="pc-row"><div class="pc-head"><span class="nm">'+CAT_ICON[c]+" "+esc(c)+'</span><span class="nums'+(a>p?" over":"")+'">'+vm(a)+" / "+vm(p)+'</span></div>'+
         '<div class="pc-track"><i class="pc-plan" style="width:'+(mx0?p/mx0*100:0)+'%"></i><i class="pc-act'+(over?" over":"")+'" style="width:'+(mx0?a/mx0*100:0)+'%"></i></div></div>';
     }).join("")+'<div class="pc-legend"><span><i style="background:#D8E7DD"></i>预算</span><span><i style="background:var(--green)"></i>实际</span><span><i style="background:var(--coral-deep)"></i>超出预算</span></div>';
   } else {
@@ -3275,13 +3354,13 @@ function renderPlan(){
     var T=+gp.total||0, tol=(+gp.tolerance||0)/100, cap=T*(1+tol), floor=T*(1-tol);
     var alloc=0; CATS.forEach(function(c){ alloc+=(+((gp.cats||{})[c])||0); });
     var worst=Math.max(tot,actual);
-    var st = worst<=T? ["ok","在预算内"] : worst<=cap? ["warn","超出总预算，但在可接受范围内"] : ["over","超出可接受范围 "+bs+fmt(worst-cap)];
+    var st = worst<=T? ["ok","在预算内"] : worst<=cap? ["warn","超出总预算，但在可接受范围内"] : ["over","超出可接受范围 "+vm(worst-cap)];
     $("planSummary").innerHTML=
-      '<div><div class="big">'+bs+fmt(T)+'</div><div class="sub">① 总预算'+(tol? ' · 可接受 '+bs+fmt(floor)+' ~ '+bs+fmt(cap)+'（±'+fmt(tol*100,0)+'%）' : '')+
-        '<br>② 已分配到类别 '+bs+fmt(alloc)+(Math.abs(T-alloc)>0.5? (T>alloc? '，还有 '+bs+fmt(T-alloc)+' 未分配' : '，超出总预算 '+bs+fmt(alloc-T)) : '，已分完')+
-        '<br>③ 细项合计 '+bs+fmt(tot)+' · '+items.length+' 项</div>'+
+      '<div><div class="big">'+vm(T)+'</div><div class="sub">① 总预算'+(tol? ' · 可接受 '+vm(floor)+' ~ '+vm(cap)+'（±'+fmt(tol*100,0)+'%）' : '')+
+        '<br>② 已分配到类别 '+vm(alloc)+(Math.abs(T-alloc)>0.5? (T>alloc? '，还有 '+vm(T-alloc)+' 未分配' : '，超出总预算 '+vm(alloc-T)) : '，已分完')+
+        '<br>③ 细项合计 '+vm(tot)+' · '+items.length+' 项</div>'+
         '<span class="plan-chip '+st[0]+'">'+esc(st[1])+'</span></div>'+
-      '<div class="plan-sum-r"><div class="big '+(actual>cap?"over":"ok")+'" style="font-size:18px">'+(T-actual<0?"超支 ":"剩余 ")+bs+fmt(Math.abs(T-actual))+'</div><div class="sub">实际已花 '+bs+fmt(actual)+'（'+txns.length+' 笔）</div></div>';
+      '<div class="plan-sum-r"><div class="big '+(actual>cap?"over":"ok")+'" style="font-size:18px">'+(T-actual<0?"超支 ":"剩余 ")+vm(Math.abs(T-actual))+'</div><div class="sub">实际已花 '+vm(actual)+'（'+txns.length+' 笔）</div></div>';
     /* ② 分类预算：分配 / 细项 / 实际 */
     $("planCatTitle").textContent="② 分类预算";
     var cats=CATS.filter(function(c){ return (+((gp.cats||{})[c])||0) || itemsBy[c] || act[c]; });
@@ -3290,15 +3369,15 @@ function renderPlan(){
     $("planCats").innerHTML=(cats.length? cats.map(function(c){
       var a=+((gp.cats||{})[c])||0, it=itemsBy[c]||0, sp=act[c]||0, flag="", cls="";
       if(!a){ flag="还没给这个类别分配预算"; cls="warn"; }
-      else if(sp>a*(1+tol)){ flag="实际已超出可接受范围 "+bs+fmt(sp-a*(1+tol)); cls="over"; }
-      else if(it>a*(1+tol)){ flag="细项比分配多 "+bs+fmt(it-a)+"，超出可接受范围"; cls="over"; }
-      else if(it>a || sp>a){ flag="比分配多 "+bs+fmt(Math.max(it,sp)-a)+"，仍在浮动范围内"; cls="warn"; }
-      else if(it<a) flag="还可以列 "+bs+fmt(a-it)+" 的细项"+(tol? "，含浮动最多 "+bs+fmt(a*(1+tol)-it) : "");
+      else if(sp>a*(1+tol)){ flag="实际已超出可接受范围 "+vm(sp-a*(1+tol)); cls="over"; }
+      else if(it>a*(1+tol)){ flag="细项比分配多 "+vm(it-a)+"，超出可接受范围"; cls="over"; }
+      else if(it>a || sp>a){ flag="比分配多 "+vm(Math.max(it,sp)-a)+"，仍在浮动范围内"; cls="warn"; }
+      else if(it<a) flag="还可以列 "+vm(a-it)+" 的细项"+(tol? "，含浮动最多 "+vm(a*(1+tol)-it) : "");
       return '<div class="pc-row click" data-gcat="'+esc(c)+'"><div class="pc-head"><span class="nm">'+CAT_ICON[c]+" "+esc(c)+(T&&a? ' <small style="color:var(--muted);font-weight:400">'+fmt(a/T*100,0)+'%</small>':'')+'</span>'+
-        '<span class="nums">细项 '+bs+fmt(it)+' / 分配 '+bs+fmt(a)+'</span></div>'+
+        '<span class="nums">细项 '+vm(it)+' / 分配 '+vm(a)+'</span></div>'+
         '<div class="pc-track"><i class="pc-plan" style="width:'+(mx?a/mx*100:0)+'%"></i><i class="pc-items" style="width:'+(mx?Math.min(it,mx)/mx*100:0)+'%"></i>'+
           '<i class="pc-act'+(sp>a*(1+tol)?" over":"")+'" style="width:'+(mx?Math.min(sp,mx)/mx*100:0)+'%"></i>'+(a&&tol? '<i class="pc-cap" style="left:'+(a*(1+tol)/mx*100)+'%"></i>':'')+'</div>'+
-        '<div class="pc-flag '+cls+'">'+(sp? '已花 '+bs+fmt(sp)+(flag?" · ":"") : '')+esc(flag)+'</div></div>';
+        '<div class="pc-flag '+cls+'">'+(sp? '已花 '+vm(sp)+(flag?" · ":"") : '')+esc(flag)+'</div></div>';
     }).join("") : '<div class="empty" style="padding:10px 0">还没有分到类别，点「调整分配」把总预算分到各个类别</div>')+
       '<div class="pc-legend"><span><i style="background:#D8E7DD"></i>分配</span><span><i style="background:#A9CDB7"></i>细项</span><span><i style="background:var(--green)"></i>实际</span><span><i style="background:var(--ink-soft);width:2px"></i>可接受上限</span></div>';
     Array.prototype.forEach.call($("planCats").querySelectorAll("[data-gcat]"),function(el){ el.onclick=function(){ openBudgetPlan(el.getAttribute("data-gcat")); }; });
@@ -3327,7 +3406,7 @@ function renderPlan(){
     var sum=0; groups[k].forEach(function(b){ sum+=biBase(b); });
     var head = planGroup==="day" ? dayLabel(k,trip) : (CAT_ICON[k]||"🧾")+" "+k;
     var ga = gp && planGroup!=="day" ? (+((gp.cats||{})[k])||0) : 0;
-    var right = ga ? bs+fmt(sum)+' / 分配 '+bs+fmt(ga) : bs+fmt(sum);
+    var right = ga ? vm(sum)+' / 分配 '+vm(ga) : vm(sum);
     var add = planGroup!=="day" ? '<button class="add" data-badd="'+esc(k)+'">＋</button>' : '';
     return '<div class="plan-group"><span>'+esc(head)+add+'</span><small'+(ga&&sum>ga?' style="color:var(--coral-deep)"':'')+'>'+right+'</small></div>'+groups[k].map(biCardHtml).join("");
   }).join("");
@@ -3335,14 +3414,14 @@ function renderPlan(){
   bindPlanList();
 }
 function biCardHtml(b){
-  var c=curCode(b.currency), isBase=(c===baseCode()), q=Math.max(1,+b.qty||1), st=b.status||"idea";
+  var c=curCode(b.currency), isBase=(c===viewCode()), q=Math.max(1,+b.qty||1), st=b.status||"idea";
   var opts=b.options||[], chosen=null;
   opts.forEach(function(o){ if(o.id===b.chosenOptionId) chosen=o; });
   var linked = b.expenseId && state.txns.some(function(t){ return t.id===b.expenseId; });
   return '<div class="bi-card st-'+st+'" style="--cat:'+(CAT_COLOR[b.category]||CAT_COLOR["其他"])+'" title="'+esc(b.category||"其他")+'" data-bid="'+esc(b.id)+'">'+
     '<div class="bi-top"><div class="bi-name">'+(CAT_ICON[b.category]||"🧾")+" "+esc(b.title)+'</div>'+
     '<div class="bi-amt"><div class="v">'+curSym(c)+fmt(biTotal(b))+'</div><div class="s">'+
-      (q>1? curSym(c)+fmt(+b.amount||0)+" × "+q : "")+(isBase?"":(q>1?" · ":"")+"≈ "+baseSym()+fmt(biBase(b)))+'</div></div></div>'+
+      (q>1? curSym(c)+fmt(+b.amount||0)+" × "+q : "")+(isBase?"":(q>1?" · ":"")+"≈ "+vm(biBase(b)))+'</div></div></div>'+
     '<div class="bi-meta"><button class="bi-st '+st+'" data-bst="'+esc(b.id)+'" title="点击切换状态">'+PLAN_STATUS[st]+'</button>'+
       '<span class="bi-tag'+(b.fixed?" fixed":"")+'">'+(b.fixed?"固定费用":"预估")+'</span>'+
       (planGroup!=="day" && b.day ? '<span>📅 '+esc(b.day)+'</span>' : "")+
@@ -3448,17 +3527,17 @@ function bRoomUI(){
   var cur=(isFinite(amt)&&amt>0&&isFinite(rate))? amt*q*rate : 0, html;
   if(!a){
     var free=(+gp.total||0)-alloc;
-    html=CAT_ICON[bCat]+" <b>"+esc(bCat)+"</b> 还没有分配预算"+(free>0.5? "，总预算还有 "+bs+fmt(free)+" 未分配，可以先到「调整分配」里分一些" : "");
-    if(cur) html+='<br><span class="warn">这一项 '+bs+fmt(cur)+' 将不在任何类别预算内</span>';
+    html=CAT_ICON[bCat]+" <b>"+esc(bCat)+"</b> 还没有分配预算"+(free>0.5? "，总预算还有 "+vm(free)+" 未分配，可以先到「调整分配」里分一些" : "");
+    if(cur) html+='<br><span class="warn">这一项 '+vm(cur)+' 将不在任何类别预算内</span>';
   } else {
     var cap=a*(1+t);
-    html=CAT_ICON[bCat]+" <b>"+esc(bCat)+"</b>：分配 "+bs+fmt(a)+(t? "（可浮动到 "+bs+fmt(cap)+"）" : "")+"，已列 "+bs+fmt(it)+
-      "<br>还可以列 <b>"+bs+fmt(Math.max(0,a-it))+"</b>"+(t? "，含浮动最多 <b>"+bs+fmt(Math.max(0,cap-it))+"</b>" : "");
+    html=CAT_ICON[bCat]+" <b>"+esc(bCat)+"</b>：分配 "+vm(a)+(t? "（可浮动到 "+vm(cap)+"）" : "")+"，已列 "+vm(it)+
+      "<br>还可以列 <b>"+vm(Math.max(0,a-it))+"</b>"+(t? "，含浮动最多 <b>"+vm(Math.max(0,cap-it))+"</b>" : "");
     if(cur){
       var after=it+cur;
-      html+= after>cap+0.005 ? '<br><span class="over">加上这一项共 '+bs+fmt(after)+'，超出可接受上限 '+bs+fmt(after-cap)+'</span>'
-           : after>a+0.005 ? '<br><span class="warn">加上这一项共 '+bs+fmt(after)+'，超过分配 '+bs+fmt(after-a)+'，仍在浮动范围内</span>'
-           : '<br><span class="ok">加上这一项后，这个类别还剩 '+bs+fmt(a-after)+'</span>';
+      html+= after>cap+0.005 ? '<br><span class="over">加上这一项共 '+vm(after)+'，超出可接受上限 '+vm(after-cap)+'</span>'
+           : after>a+0.005 ? '<br><span class="warn">加上这一项共 '+vm(after)+'，超过分配 '+vm(after-a)+'，仍在浮动范围内</span>'
+           : '<br><span class="ok">加上这一项后，这个类别还剩 '+vm(a-after)+'</span>';
     }
   }
   box.innerHTML=html; box.hidden=false;
@@ -3596,7 +3675,7 @@ function bRateUI(){
   if(!isBase && !$("bRate").value){ var r=lastRate(c); if(isFinite(r)) $("bRate").value=r.toFixed(6); }
   var amt=parseFloat($("bAmt").value), q=Math.max(1,parseInt($("bQty").value,10)||1), rate=readRate($("bCur").value,$("bRate"));
   bRoomUI();
-  $("bTotal").textContent = isFinite(amt)&&amt>0 ? ("合计 "+curSym(c)+fmt(amt*q)+(q>1?"（"+fmt(amt)+" × "+q+"）":"")+(!isBase&&isFinite(rate)?" ≈ "+baseSym()+fmt(amt*q*rate):"")) : "";
+  $("bTotal").textContent = isFinite(amt)&&amt>0 ? ("合计 "+curSym(c)+fmt(amt*q)+(q>1?"（"+fmt(amt)+" × "+q+"）":"")+(!isBase&&isFinite(rate)?" ≈ "+vm(amt*q*rate):"")) : "";
 }
 ["bAmt","bQty","bRate"].forEach(function(k){ $(k).addEventListener("input",bRateUI); });
 $("bCur").onchange=function(){ $("bRate").value=""; bRateUI(); };
@@ -3703,7 +3782,7 @@ function renderCompare(){
     $("cmpList").innerHTML=cmpTableHtml(opts, sc, b, {best:bestId, cheap:cheapId, fast:fastId});
   }else
   $("cmpList").innerHTML=opts.map(function(o){
-    var c=curCode(o.currency), isBase=c===baseCode(), chosen=o.id===b.chosenOptionId;
+    var c=curCode(o.currency), isBase=c===viewCode(), chosen=o.id===b.chosenOptionId;
     var age = o.checkedAt ? Math.floor((now-o.checkedAt)/864e5) : null;
     var badges=[];
     if(opts.length>1 && o.id===bestId) badges.push('<span class="op-badge">🏆 综合推荐</span>');
@@ -3718,7 +3797,7 @@ function renderCompare(){
     return '<div class="op-card'+(chosen?" chosen":"")+'">'+
       '<div class="op-top"><div style="min-width:0"><div class="op-name">'+(chosen?"✓ ":"")+esc(o.label)+'</div>'+
       '<div class="op-sub">'+[o.mode,o.channel?"🛒 "+o.channel:""].filter(Boolean).map(esc).join(" · ")+'</div></div>'+
-      '<div class="op-price"><div class="v">'+curSym(c)+fmt(o.price)+'</div><div class="s">'+(q>1?"× "+q+" = "+curSym(c)+fmt(o.price*q):"单价")+(isBase?"":" ≈ "+baseSym()+fmt(optBase(o)*q))+'</div></div></div>'+
+      '<div class="op-price"><div class="v">'+curSym(c)+fmt(o.price)+'</div><div class="s">'+(q>1?"× "+q+" = "+curSym(c)+fmt(o.price*q):"单价")+(isBase?"":" ≈ "+vm(optBase(o)*q))+'</div></div></div>'+
       (badges.length?'<div class="op-badges">'+badges.join("")+'</div>':"")+
       (facts.length?'<div class="op-facts">'+facts.map(function(f){ return "<span>"+esc(f)+"</span>"; }).join("")+'</div>':"")+
       (o.note?'<div class="bi-note">📝 '+esc(o.note)+'</div>':"")+
@@ -3874,8 +3953,8 @@ function cmpTableHtml(opts, sc, b, ids){
   var rows=[
     ["渠道", opts.map(function(o){ return esc(o.channel||"—"); }), -1],
     ["方式", opts.map(function(o){ return esc(o.mode||"—"); }), -1],
-    ["单价", opts.map(function(o){ var c=curCode(o.currency); return curSym(c)+fmt(o.price)+(c!==baseCode()?'<span class="sub">≈ '+bs+fmt(optBase(o))+'</span>':""); }), bestIdx(price,true)],
-    ["总价 ×"+q, opts.map(function(o){ return bs+fmt(optBase(o)*q); }), bestIdx(price,true)],
+    ["单价", opts.map(function(o){ var c=curCode(o.currency); return curSym(c)+fmt(o.price)+(c!==viewCode()?'<span class="sub">≈ '+vm(optBase(o))+'</span>':""); }), bestIdx(price,true)],
+    ["总价 ×"+q, opts.map(function(o){ return vm(optBase(o)*q); }), bestIdx(price,true)],
     ["耗时", opts.map(function(o){ return o.dur? durText(o.dur) : "—"; }), bestIdx(dur,true)],
     ["换乘", opts.map(function(o,i){ return tr[i]==null? "—" : (tr[i]? tr[i]+" 次":"直达"); }), bestIdx(tr,true)],
     ["便利度", opts.map(function(o){ return o.conv? "★★★★★".slice(0,+o.conv)+'<span style="color:var(--line)">'+"★★★★★".slice(0,5-o.conv)+'</span>' : "—"; }), bestIdx(conv,false)],
@@ -3901,17 +3980,17 @@ function openOverview(){
   if(!items.length){
     $("ovBody").innerHTML='<div class="cmp-empty">这个行程还没有记录任何比价方案。<br>在预算项上点「⚖ 比价」添加方案后，这里会汇总对比。</div>';
   }else{
-    $("ovBody").innerHTML='<div class="ov-sum"><div><b>'+items.length+'</b><span>项有比价</span></div><div><b>'+noChoice+'</b><span>项还没选方案</span></div><div><b>'+bs+fmt(totalSave)+'</b><span>换成最便宜方案可省</span></div></div>'+
+    $("ovBody").innerHTML='<div class="ov-sum"><div><b>'+items.length+'</b><span>项有比价</span></div><div><b>'+noChoice+'</b><span>项还没选方案</span></div><div><b>'+vm(totalSave)+'</b><span>换成最便宜方案可省</span></div></div>'+
       '<div class="ct-scroll"><table class="ct"><thead><tr><th>预算项</th><th>已选</th><th>最便宜</th><th>最快</th><th>可省</th></tr></thead><tbody>'+
       items.map(function(b){
         var q=Math.max(1,+b.qty||1), c=optChosen(b), m=optCheapest(b), f=null;
         (b.options||[]).forEach(function(o){ if(+o.dur>0 && (!f || +o.dur<+f.dur)) f=o; });
         var sv=planSaving(b);
         return '<tr class="ov-row" data-ov="'+esc(b.id)+'"><th style="position:static;color:var(--ink-deep)">'+(CAT_ICON[b.category]||"")+" "+esc(b.title)+'<span class="sub" style="display:block;font-weight:400;color:var(--muted)">'+(b.options||[]).length+' 个方案 · ×'+q+'</span></th>'+
-          '<td>'+(c? esc(c.label)+'<span class="sub">'+bs+fmt(optBase(c)*q)+'</span>' : '<span style="color:var(--coral-deep)">未选</span>')+'</td>'+
-          '<td>'+(m? esc(m.label)+'<span class="sub">'+bs+fmt(optBase(m)*q)+'</span>' : "—")+'</td>'+
+          '<td>'+(c? esc(c.label)+'<span class="sub">'+vm(optBase(c)*q)+'</span>' : '<span style="color:var(--coral-deep)">未选</span>')+'</td>'+
+          '<td>'+(m? esc(m.label)+'<span class="sub">'+vm(optBase(m)*q)+'</span>' : "—")+'</td>'+
           '<td>'+(f? esc(f.label)+'<span class="sub">'+durText(f.dur)+'</span>' : "—")+'</td>'+
-          '<td class="'+(sv>0?"":"")+'">'+(sv>0? '<span class="save-tag" style="margin:0">'+bs+fmt(sv)+'</span>' : "—")+'</td></tr>';
+          '<td class="'+(sv>0?"":"")+'">'+(sv>0? '<span class="save-tag" style="margin:0">'+vm(sv)+'</span>' : "—")+'</td></tr>';
       }).join("")+'</tbody></table></div>';
     Array.prototype.forEach.call($("ovBody").querySelectorAll("[data-ov]"),function(r){
       r.onclick=function(){ $("ovMask").classList.remove("on"); openCompare(r.getAttribute("data-ov")); };
@@ -4022,7 +4101,7 @@ function pbRender(){
       '<span class="nm">'+esc(c.p.name)+'<small>'+esc(sub)+'</small>'+hint+'</span>'+
       '<span class="amt">'+(c.cost? curSym(c.code)+fmt(c.cost,0)+' × '+ppl : '—')+'</span></label>';
   }).join("") || '<div class="empty" style="padding:14px">这个来源里没有地点</div>';
-  $("pbSum").textContent="将加入 "+on+" 项，合计约 "+baseSym()+fmt(sum)+(noRate? "（部分币种还没有汇率）" : "")+
+  $("pbSum").textContent="将加入 "+on+" 项，合计约 "+vm(sum)+(noRate? "（部分币种还没有汇率）" : "")+
     (fromNote? " · "+fromNote+" 项门票价取自备注" : "")+(dup? " · 已在预算 "+dup+" 项不重复添加" : "")+
     (free? " · 免费 "+free+" 项" : "")+(zero&&!$("pbZero").checked? " · 没有价格 "+zero+" 项" : "");
   $("pbGo").disabled=!on;
@@ -4067,7 +4146,7 @@ $("pbGo").onclick=function(){
   });
   $("pbMask").classList.remove("on");
   loadAll(); renderAll(true);
-  toast("已加入 "+n+" 项预算，合计约 "+baseSym()+fmt(sum)+" 🗓");
+  toast("已加入 "+n+" 项预算，合计约 "+vm(sum)+" 🗓");
 };
 function renderPlaces(){
   if(!$("view-places")) return;
@@ -4773,8 +4852,8 @@ function buildSuggestions(st, list, trip, hist){
     });
     if(hist.perPersonDay>0){
       var r=st.perPersonDay/hist.perPersonDay-1;
-      if(r<=-0.15) out.push({lv:"good",ic:"👏",tag:"省",t:"人均每天 "+bs+fmt(st.perPersonDay)+"，比过往平均低 "+Math.round(-r*100)+"%",b:"这趟控制得不错，可以留意是哪几个类别省下来的，下次沿用。"});
-      else if(r>=0.25) out.push({lv:"warn",ic:"📈",tag:"偏高",t:"人均每天 "+bs+fmt(st.perPersonDay)+"，比过往平均高 "+Math.round(r*100)+"%",b:"目的地物价、季节和住宿档次都会影响，看看上面占比偏高的类别是否有可调整的地方。"});
+      if(r<=-0.15) out.push({lv:"good",ic:"👏",tag:"省",t:"人均每天 "+vm(st.perPersonDay)+"，比过往平均低 "+Math.round(-r*100)+"%",b:"这趟控制得不错，可以留意是哪几个类别省下来的，下次沿用。"});
+      else if(r>=0.25) out.push({lv:"warn",ic:"📈",tag:"偏高",t:"人均每天 "+vm(st.perPersonDay)+"，比过往平均高 "+Math.round(r*100)+"%",b:"目的地物价、季节和住宿档次都会影响，看看上面占比偏高的类别是否有可调整的地方。"});
     }
   }else if(trip){
     out.push({lv:"info",ic:"🧭",tag:"提示",t:"还没有可对比的历史行程",b:"再记录一两趟完整行程（每趟至少 3 笔），这里就会和你过往的消费结构做对比，给出分类别建议。"});
@@ -4782,7 +4861,7 @@ function buildSuggestions(st, list, trip, hist){
   if(st.share["其他"]>=0.15) out.push({lv:"info",ic:"🧾",tag:"整理",t:"「其他」占 "+pct(st.share["其他"]),b:CAT_TIPS["其他"]});
   /* 2. 单笔大额 */
   if(st.n>=3 && st.top && txnBase(st.top)/st.total>=0.25){
-    out.push({lv:"info",ic:"💰",tag:"大额",t:"最大一笔「"+st.top.item+"」"+bs+fmt(txnBase(st.top))+"，占总花费 "+pct(txnBase(st.top)/st.total),b:"大额项目（机票、酒店、套票）最值得提前比价，可以在「预算」页用比价卡片记录多个方案。"});
+    out.push({lv:"info",ic:"💰",tag:"大额",t:"最大一笔「"+st.top.item+"」"+vm(txnBase(st.top))+"，占总花费 "+pct(txnBase(st.top)/st.total),b:"大额项目（机票、酒店、套票）最值得提前比价，可以在「预算」页用比价卡片记录多个方案。"});
   }
   /* 3. 消费高峰日 */
   var days=Object.keys(st.byDay);
@@ -4791,7 +4870,7 @@ function buildSuggestions(st, list, trip, hist){
     var med=vals[Math.floor(vals.length/2)], peak=null;
     days.forEach(function(d){ if(!peak || st.byDay[d].sum>st.byDay[peak].sum) peak=d; });
     if(med>0 && st.byDay[peak].sum>=med*2.5){
-      out.push({lv:"info",ic:"📅",tag:"高峰",t:peak+" 花了 "+bs+fmt(st.byDay[peak].sum)+"，约为平常一天的 "+(st.byDay[peak].sum/med).toFixed(1)+" 倍",b:"如果是集中付了住宿或交通，这是正常的；否则可以回看当天的账目。"});
+      out.push({lv:"info",ic:"📅",tag:"高峰",t:peak+" 花了 "+vm(st.byDay[peak].sum)+"，约为平常一天的 "+(st.byDay[peak].sum/med).toFixed(1)+" 倍",b:"如果是集中付了住宿或交通，这是正常的；否则可以回看当天的账目。"});
     }
   }
   /* 4. 预算超支（行程级） */
@@ -4800,12 +4879,12 @@ function buildSuggestions(st, list, trip, hist){
     CATS.forEach(function(c){
       var r=bc2.cats[c];
       if(r.budget>0 && r.actual>r.cap){
-        out.push({lv:"warn",ic:"🗓",tag:"超预算",t:c+"已花 "+bs+fmt(r.actual)+"，超出预算 "+pct(r.actual/r.budget-1),
-          b:(r.source==="分配"? "这个类别分配了 "+bs+fmt(r.budget)+(bc2.tol? "，可接受上限 "+bs+fmt(r.cap) : "") : "这个类别细项合计 "+bs+fmt(r.budget)+"（还没在预算设定里分配）")+"。可以在「预算」页调整。"});
+        out.push({lv:"warn",ic:"🗓",tag:"超预算",t:c+"已花 "+vm(r.actual)+"，超出预算 "+pct(r.actual/r.budget-1),
+          b:(r.source==="分配"? "这个类别分配了 "+vm(r.budget)+(bc2.tol? "，可接受上限 "+vm(r.cap) : "") : "这个类别细项合计 "+vm(r.budget)+"（还没在预算设定里分配）")+"。可以在「预算」页调整。"});
       }
     });
     if(bc2.plan && bc2.actual>bc2.cap){
-      out.push({lv:"warn",ic:"🗓",tag:"超预算",t:"行程总花费 "+bs+fmt(bc2.actual)+"，超出总预算可接受上限 "+bs+fmt(bc2.cap),b:"总预算 "+bs+fmt(bc2.total)+"（±"+fmt(bc2.tol*100,0)+"%）。"});
+      out.push({lv:"warn",ic:"🗓",tag:"超预算",t:"行程总花费 "+vm(bc2.actual)+"，超出总预算可接受上限 "+vm(bc2.cap),b:"总预算 "+vm(bc2.total)+"（±"+fmt(bc2.tol*100,0)+"%）。"});
     }
   }
   /* 账目里有不在成员名单的名字：人均会多算人 */
@@ -4851,10 +4930,10 @@ function renderStats(){
     return '<div class="d '+(r>0?"up":"down")+'">'+(r>0?"▲ 高 ":"▼ 低 ")+Math.round(Math.abs(r)*100)+'% vs 过往</div>';
   }
   html.push('<div class="st-tiles">'+
-    '<div class="st-tile"><div class="v">'+bs+fmt(st.total)+'</div><div class="l">总花费（'+esc(bc)+'）</div></div>'+
-    '<div class="st-tile"><div class="v">'+bs+fmt(st.total/st.ppl)+'</div><div class="l">人均 · '+st.ppl+' 人</div></div>'+
-    '<div class="st-tile"><div class="v">'+bs+fmt(st.perDay)+'</div><div class="l">每天 · '+st.days+' 天</div></div>'+
-    '<div class="st-tile"><div class="v">'+bs+fmt(st.perPersonDay)+'</div><div class="l">人均每天</div>'+delta(st.perPersonDay, hist&&hist.perPersonDay)+'</div>'+
+    '<div class="st-tile"><div class="v">'+vm(st.total)+'</div><div class="l">总花费（'+esc(viewCode())+'）</div></div>'+
+    '<div class="st-tile"><div class="v">'+vm(st.total/st.ppl)+'</div><div class="l">人均 · '+st.ppl+' 人</div></div>'+
+    '<div class="st-tile"><div class="v">'+vm(st.perDay)+'</div><div class="l">每天 · '+st.days+' 天</div></div>'+
+    '<div class="st-tile"><div class="v">'+vm(st.perPersonDay)+'</div><div class="l">人均每天</div>'+delta(st.perPersonDay, hist&&hist.perPersonDay)+'</div>'+
   '</div>');
 
   /* 建议 */
@@ -4871,10 +4950,10 @@ function renderStats(){
   var mxS=0; cats.forEach(function(c){ mxS=Math.max(mxS, st.share[c], (hist&&trip)? hist.avgShare[c] : 0); });
   html.push('<div class="card"><div class="section-title">分类花费</div>'+cats.map(function(c){
     var w=mxS? st.share[c]/mxS*100 : 0, avg=(hist&&trip)? hist.avgShare[c] : null;
-    var tip=c+"\n"+bs+fmt(st.byCat[c]||0)+" · 占 "+pct(st.share[c])+(avg!=null?"\n过往平均占比 "+pct(avg):"");
+    var tip=c+"\n"+vm(st.byCat[c]||0)+" · 占 "+pct(st.share[c])+(avg!=null?"\n过往平均占比 "+pct(avg):"");
     return '<div class="cb-row" data-tip="'+esc(tip)+'"><span class="cn">'+CAT_ICON[c]+" "+esc(c)+'</span>'+
       '<div class="cb-track"><i class="cb-bar" style="width:'+w+'%"></i>'+(avg!=null&&avg>0?'<i class="cb-avg" style="left:calc('+(avg/mxS*100)+'% - 1px)"></i>':"")+'</div>'+
-      '<span class="cv">'+bs+fmt(st.byCat[c]||0)+'<small>'+pct(st.share[c])+'</small></span></div>';
+      '<span class="cv">'+vm(st.byCat[c]||0)+'<small>'+pct(st.share[c])+'</small></span></div>';
   }).join("")+((hist&&trip)?'<div class="cb-legend"><span><i style="width:12px;height:8px;background:var(--ink);border-radius:2px"></i>本次占比</span><span><i style="width:2px;height:12px;background:var(--coral-deep)"></i>过往 '+hist.trips.length+' 趟平均占比</span></div>':"")+'</div>');
 
   /* 每日花费（柱状，单一色相） */
@@ -4887,8 +4966,8 @@ function renderStats(){
     var mxD=0; seq.forEach(function(k){ if(st.byDay[k]) mxD=Math.max(mxD, st.byDay[k].sum); });
     html.push('<div class="card"><div class="section-title">每日花费</div><div class="dc-wrap">'+seq.map(function(k){
       var v=st.byDay[k]? st.byDay[k].sum : 0, n=st.byDay[k]? st.byDay[k].n : 0;
-      return '<div class="dc-col" data-tip="'+esc(k+"\n"+bs+fmt(v)+" · "+n+" 笔")+'"><b style="height:'+(mxD? Math.max(v? 2:0, v/mxD*100) : 0)+'%"></b></div>';
-    }).join("")+'</div><div class="dc-axis"><span>'+first.slice(5)+'</span><span>最高 '+bs+fmt(mxD)+'</span><span>'+last.slice(5)+'</span></div></div>');
+      return '<div class="dc-col" data-tip="'+esc(k+"\n"+vm(v)+" · "+n+" 笔")+'"><b style="height:'+(mxD? Math.max(v? 2:0, v/mxD*100) : 0)+'%"></b></div>';
+    }).join("")+'</div><div class="dc-axis"><span>'+first.slice(5)+'</span><span>最高 '+vm(mxD)+'</span><span>'+last.slice(5)+'</span></div></div>');
   }
 
   /* 跨行程对比（占比热力表，单一色相深浅） */
@@ -4902,10 +4981,10 @@ function renderStats(){
     html.push('<div class="card"><div class="section-title">行程对比 · 分类占比</div><div class="hm-scroll"><table class="hm"><thead><tr><th class="tn">行程</th><th>人均/天</th>'+
       usedCats.map(function(c){ return '<th>'+CAT_ICON[c]+'<br>'+esc(c)+'</th>'; }).join("")+'</tr></thead><tbody>'+
       rows.map(function(r){
-        return '<tr'+(trip&&r.trip.id===trip.id?' class="cur"':'')+'><td class="tn" title="'+esc(r.trip.name)+'">'+esc(r.trip.name)+'</td><td class="num">'+bs+fmt(r.st.perPersonDay,0)+'</td>'+
+        return '<tr'+(trip&&r.trip.id===trip.id?' class="cur"':'')+'><td class="tn" title="'+esc(r.trip.name)+'">'+esc(r.trip.name)+'</td><td class="num">'+vm(r.st.perPersonDay,0)+'</td>'+
           usedCats.map(function(c){
             var v=r.st.share[c], a=Math.min(1,v/0.5);
-            return '<td data-tip="'+esc(r.trip.name+" · "+c+"\n"+bs+fmt(r.st.byCat[c]||0)+" · 占 "+pct(v))+'" style="background:rgba(46,125,91,'+(0.06+a*0.6).toFixed(3)+');color:'+(a>0.6?"#fff":"var(--ink-deep)")+'">'+(v? Math.round(v*100)+"%" : "–")+'</td>';
+            return '<td data-tip="'+esc(r.trip.name+" · "+c+"\n"+vm(r.st.byCat[c]||0)+" · 占 "+pct(v))+'" style="background:rgba(46,125,91,'+(0.06+a*0.6).toFixed(3)+');color:'+(a>0.6?"#fff":"var(--ink-deep)")+'">'+(v? Math.round(v*100)+"%" : "–")+'</td>';
           }).join("")+'</tr>';
       }).join("")+'</tbody></table></div><div class="st-note">颜色越深，该类别占这趟行程的比例越高。人均/天 = 总花费 ÷ 天数 ÷ 参与人数。</div></div>');
   }
@@ -4926,8 +5005,8 @@ function renderStats(){
       var d=Math.max(1,parseInt($("estDays").value,10)||1), n=Math.max(1,parseInt($("estPpl").value,10)||1);
       try{ LS.setItem("aalest",JSON.stringify({d:d,p:n})); }catch(e){}
       var rowsH=CATS.filter(function(c){ return baseH.perCatPPD[c]>0; }).sort(function(a,b){ return baseH.perCatPPD[b]-baseH.perCatPPD[a]; });
-      $("estOut").innerHTML='<div class="est-total">≈ '+bs+fmt(baseH.perPersonDay*d*n,0)+'</div><div class="st-note" style="margin:0 0 6px">'+d+' 天 × '+n+' 人 · 人均每天约 '+bs+fmt(baseH.perPersonDay,0)+'</div>'+
-        rowsH.map(function(c){ return '<div class="est-row"><span>'+CAT_ICON[c]+" "+esc(c)+'</span><span>'+bs+fmt(baseH.perCatPPD[c]*d*n,0)+'</span></div>'; }).join("");
+      $("estOut").innerHTML='<div class="est-total">≈ '+vm(baseH.perPersonDay*d*n,0)+'</div><div class="st-note" style="margin:0 0 6px">'+d+' 天 × '+n+' 人 · 人均每天约 '+vm(baseH.perPersonDay,0)+'</div>'+
+        rowsH.map(function(c){ return '<div class="est-row"><span>'+CAT_ICON[c]+" "+esc(c)+'</span><span>'+vm(baseH.perCatPPD[c]*d*n,0)+'</span></div>'; }).join("");
     };
     $("estDays").oninput=upd; $("estPpl").oninput=upd; upd();
   }
@@ -4962,7 +5041,7 @@ function syncFromDB(fromRemote){
 function renderAll(preserve){
   if(!preserve){ /* 保持金额等输入，仅刷新胶囊/下拉 */ }
   renderFormDynamic(); updateRateUI(); if(customModeOn()) renderCustom();
-  renderList(); renderMembers(); renderTripBar(); renderPlan(); renderStats(); renderPlaces(); renderTripsPage();
+  renderList(); renderMembers(); renderTripBar(); renderPlan(); renderStats(); renderPlaces(); renderTripsPage(); renderViewCur();
 }
 
 /* ---------- 启动 ---------- */
@@ -4972,6 +5051,7 @@ clearForm();
 renderAll();
 renderTripBar();
 routeHash();
+if(VIEW.code && VIEW.code!==baseCode() && !(viewRateInfo(VIEW.code).rate>0)) loadFx().then(function(){ VIEW.memo=null; renderAll(true); });
 /* 第一次打开：等云端第一次同步完（最多 6 秒）再决定要不要弹初始化向导，避免新设备上重复建成员 */
 var wizChecked=false;
 function maybeFirstWizard(){
